@@ -26,7 +26,7 @@ Flags (each starts with its kind, see docs/TECHNICIAN_CHECK.md)
     unexpected hour      a capture from outside the usual window was used, or
                          the file name and the PDF disagree about the time
     old observation      the page showed an observation older than usual
-    fallback             bar values came from the all-bars page
+    fallback             bar values came from the 11 am report or the all-bars page
     bar closed           the bar report shows a closure
 """
 
@@ -149,7 +149,9 @@ def _hhmm(item):
 
 
 def _bar_scope(rule_name):
-    """Which of the day's bar reports a bar-column rule reads: 'first', 'last' or 'all'."""
+    """Which of the day's bar reports a bar-column rule reads: 'record', 'first', 'last' or 'all'."""
+    if "report_of_record" in rule_name:
+        return "record"
     if "last_report" in rule_name:
         return "last"
     if "max" in rule_name or rule_name == "restricted_if_any":
@@ -178,13 +180,19 @@ def build_row(d, day_all, rules=None):
     # which captures stand behind each column
     bar_reports = derive._bar_reports(day)
     bar_from_allbars = bool(bar_reports) and not [b for b in (day.get("bar") or []) if b.get("conditions")]
+    record, record_source = derive._bar_record(day)
+    record_mode = any(_bar_scope(rule_names[c]) == "record" for c in COLUMNS if SOURCE_OF_COLUMN[c] == "bar")
     feeding = {}
     for col in COLUMNS:
         source = SOURCE_OF_COLUMN[col]
         if source == "bar":
             scope = _bar_scope(rule_names[col])
-            items = bar_reports[:1] if scope == "first" else bar_reports[-1:] if scope == "last" else bar_reports
-            source = "allbars" if bar_from_allbars else "bar"
+            if scope == "record":
+                items = [record] if record is not None else []
+                source = record_source or "bar"
+            else:
+                items = bar_reports[:1] if scope == "first" else bar_reports[-1:] if scope == "last" else bar_reports
+                source = "allbars" if bar_from_allbars else "bar"
         else:
             items = (day.get(source) or [])[:1]
         feeding[col] = (source, items)
@@ -210,16 +218,32 @@ def build_row(d, day_all, rules=None):
         if not day_all.get(source):
             flags.append("missing capture: no %s capture" % SOURCE_LABEL[source])
     bars = day.get("bar") or []
-    if bars and len(bars) < EXPECTED_BAR_REPORTS and not off_hours.get("bar"):
-        flags.append("missing capture: %d of %d bar report captures found (%s)" % (
-            len(bars), EXPECTED_BAR_REPORTS, ", ".join(_hhmm(b) for b in bars)))
-    if bar_from_allbars:
-        flags.append("fallback: bar values read from the all-bars page, the bar report page had no observation")
+    count_flag = "missing capture: %d of %d bar report captures found (%s)" % (
+        len(bars), EXPECTED_BAR_REPORTS, ", ".join(_hhmm(b) for b in bars))
+    too_few = bool(bars) and len(bars) < EXPECTED_BAR_REPORTS and not off_hours.get("bar")
+    explain = set()  # bar captures that were passed over, so the reader sees why
+    if not record_mode:
+        if too_few:
+            flags.append(count_flag)
+        if bar_from_allbars:
+            flags.append("fallback: bar values read from the all-bars page, the bar report page had no observation")
+    else:
+        # The 9 am report is the report of record and the 11 am capture is its
+        # backup, so a missing backup matters only when it was needed.
+        earlier = [b for b in bars if record is None or (b.get("capture_time") or "") < (record.get("capture_time") or "")]
+        explain = {id(b) for b in (bars if record is None else earlier)}
+        if record is not None and record_source == "allbars":
+            flags.append("fallback: bar values read from the all-bars page, the bar report page had no observation")
+        elif record is not None and earlier:
+            flags.append("fallback: the %s bar report was not posted on time, bar values read from the %s report" % (
+                _hhmm(earlier[0]), _hhmm(record)))
+        if too_few and (record is None or not derive._posted_on_time(record)):
+            flags.append(count_flag)
 
     checked = []  # the captures whose content matters for this row, in a stable order
     for source in SOURCE_ORDER:
         for it in day.get(source) or []:
-            if id(it) in used_ids or source in ("bar",):
+            if id(it) in used_ids or (source == "bar" and (not record_mode or id(it) in explain)):
                 checked.append((source, it))
     for source, it in checked:
         label = "%s %s" % (SOURCE_LABEL[source], _hhmm(it))

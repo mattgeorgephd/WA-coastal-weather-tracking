@@ -33,11 +33,12 @@ the captures show (37 days, Dec 1 to Jan 6). Agreement is in days out of 37.
     F   upper bound of the FIRST "Seas" range                        32
     G   largest height listed under "Wave detail"                    32
         (taken as a pair, F and G agree on all 37 days)
-    I,J upper wind bound and direction in the FIRST bar report of the day
-        (the 9 am capture); "LIGHT/VARIABLE" as text                 37, 35
+    I,J upper wind bound and direction in the bar report of record: the
+        9 am report, or the 11 am one when the 9 am report was not
+        posted on time; "LIGHT/VARIABLE" as text                     37, 35
     K   main channel / buoy line height in that report, taking the
         "on the series" value when one is given                      33
-    N   RESTRICTED if either of the day's reports is restricted      37
+    N   status of that report                                        36
     O,P current wind speed and direction on the buoy page            35, 36
     Q   Swell Height (SwH) in the buoy's wave summary                35
     R   current wind speed on the Destruction Island page            37
@@ -199,7 +200,43 @@ def _bar_reports(day):
     return bars
 
 
+def _posted_on_time(b):
+    """True when the report's observation is from the day the page was captured.
+
+    On most mornings the Coast Guard has posted the day's observation before
+    the 9 am capture. When it has not, the page still shows an earlier day's
+    observation, or none.
+    """
+    captured = (b.get("capture_at") or "")[:10]
+    if not captured:  # capture day unknown: nothing to compare the observation with
+        return bool(b.get("conditions"))
+    return (b.get("obs_date") or "") == captured
+
+
+def _bar_record(day):
+    """The one bar report that stands for the day: ``(report, "bar" or "allbars")``.
+
+    The 9 am report is the report of record. The 11 am capture is a backup for
+    the mornings when the 9 am report was not posted on time, so the first
+    report whose observation is from the capture day is taken, in capture
+    order. The all-bars page captured at 9 am carries the same observation and
+    stands in when the bar report page was captured without one. When no
+    report of the day was posted on time, the first report there is is used,
+    and the table flags it as an old observation. ``(None, None)`` when no
+    capture has an observation on it.
+    """
+    found = ([(b, "bar") for b in (day.get("bar") or []) if b.get("conditions")]
+             + [(b, "allbars") for b in (day.get("allbars") or []) if b.get("conditions")])
+    # by capture hour, the bar report page before the all-bars page, then by time
+    found.sort(key=lambda x: ((x[0].get("capture_time") or "")[:2], x[1] != "bar", x[0].get("capture_time") or ""))
+    on_time = [x for x in found if _posted_on_time(x[0])]
+    return (on_time or found or [(None, None)])[0]
+
+
 def _bar_pick(day, which):
+    if which == "record":
+        report, _source = _bar_record(day)
+        return [report] if report is not None else []
     bars = _bar_reports(day)
     if not bars:
         return []
@@ -225,6 +262,11 @@ def bar_wind_first(day):
     return _bar_wind(day, "first")
 
 
+def bar_wind_record(day):
+    """Upper wind bound in the day's report of record (see ``_bar_record``)."""
+    return _bar_wind(day, "record")
+
+
 def bar_wind_last(day):
     return _bar_wind(day, "last")
 
@@ -244,6 +286,10 @@ def _bar_dir(day, which):
 
 def bar_dir_first(day):
     return _bar_dir(day, "first")
+
+
+def bar_dir_record(day):
+    return _bar_dir(day, "record")
 
 
 def bar_dir_last(day):
@@ -281,6 +327,11 @@ def bar_series_first(day):
     return _bar_h(day, "first", _SERIES)
 
 
+def bar_series_record(day):
+    """Main channel / buoy line in the report of record: the "on the series" height when one is given."""
+    return _bar_h(day, "record", _SERIES)
+
+
 def bar_series_last(day):
     return _bar_h(day, "last", _SERIES)
 
@@ -316,6 +367,11 @@ def bar_status_any(day):
     return _bar_status(day, "all")
 
 
+def bar_status_record(day):
+    """Status of the day's report of record."""
+    return _bar_status(day, "record")
+
+
 def bar_status_first(day):
     return _bar_status(day, "first")
 
@@ -324,10 +380,10 @@ def bar_status_last(day):
     return _bar_status(day, "last")
 
 
-def bar_restriction_text(day):
-    """Restriction wording of the day's reports, for the cell comment."""
+def bar_restriction_text(day, which="all"):
+    """Restriction wording of the day's reports (``which`` as in ``_bar_pick``), for the cell comment."""
     seen = []
-    for b in _bar_pick(day, "all"):
+    for b in _bar_pick(day, which):
         r = b.get("restrictions")
         if r and r != "No Restrictions" and r not in seen:
             seen.append(r)
@@ -454,16 +510,20 @@ RULES = {
     "G": {"detail_max": fc_detail_max, "seas_first": fc_seas_first, "seas_max": fc_seas_max,
           "detail_shortest_period": fc_detail_shortest_period, "detail_first": fc_detail_first,
           "detail_last": fc_detail_last, "wind_wave_any_format": fc_wind_wave_any_format},
-    "I": {"first_report": bar_wind_first, "last_report": bar_wind_last, "max_of_reports": bar_wind_max},
-    "J": {"first_report": bar_dir_first, "last_report": bar_dir_last, "dir_of_max": bar_dir_of_max},
-    "K": {"series_first_report": bar_series_first, "series_last_report": bar_series_last,
+    "I": {"report_of_record": bar_wind_record, "first_report": bar_wind_first, "last_report": bar_wind_last,
+          "max_of_reports": bar_wind_max},
+    "J": {"report_of_record": bar_dir_record, "first_report": bar_dir_first, "last_report": bar_dir_last,
+          "dir_of_max": bar_dir_of_max},
+    "K": {"series_report_of_record": bar_series_record,
+          "series_first_report": bar_series_first, "series_last_report": bar_series_last,
           "series_max_of_reports": bar_series_max, "channel_first_report": bar_channel_first,
           "channel_last_report": bar_channel_last, "channel_max_of_reports": bar_channel_max,
           "series_occasional_first_report": bar_series_occasional_first,
           "series_occasional_max_of_reports": bar_series_occasional_max,
           "anywhere_first_report": bar_anywhere_first},
     "L": {"blank": none_rule},
-    "N": {"restricted_if_any": bar_status_any, "last_report": bar_status_last, "first_report": bar_status_first},
+    "N": {"report_of_record": bar_status_record, "restricted_if_any": bar_status_any,
+          "last_report": bar_status_last, "first_report": bar_status_first},
     "O": {"wspd_current": buoy_wspd_current, "wspd_max_shown": buoy_wspd_max_shown, "gst_current": buoy_gst_current},
     "P": {"wdir_current": buoy_dir_current},
     "Q": {"swh_current": buoy_swh_current, "wvht_current": buoy_wvht_current,
@@ -475,12 +535,15 @@ RULES = {
           "observed_or_chart_flag": river_observed_or_chart_flag},
 }
 
-# The rule that best reproduced the technician's 2025-26 entries, per column.
-# Match counts are in data/validation/column_rules.csv.
+# The rules in use. All but the bar report ones are those that best reproduced
+# the 2025-26 entries (match counts: tools/validate_2025_26.py). The bar report
+# columns follow the method as the table's owner states it: the 9 am report is
+# the report of record and the 11 am capture is only a backup for mornings when
+# the 9 am report was not posted on time.
 DEFAULT_RULES = {
     "D": "first_range", "E": "first_dir", "F": "seas_first", "G": "detail_max",
-    "I": "first_report", "J": "first_report", "K": "series_first_report", "L": "blank",
-    "N": "restricted_if_any", "O": "wspd_current", "P": "wdir_current", "Q": "swh_current",
+    "I": "report_of_record", "J": "report_of_record", "K": "series_report_of_record", "L": "blank",
+    "N": "report_of_record", "O": "wspd_current", "P": "wdir_current", "Q": "swh_current",
     "R": "wspd_current", "S": "wdir_current", "T": "observed_or_warning",
 }
 
@@ -489,7 +552,8 @@ def derive_day(day, rules=None):
     """Apply one rule per column. Returns {"D": value, ..., "N_comment": text}."""
     rules = dict(DEFAULT_RULES, **(rules or {}))
     out = {col: RULES[col][name](day) for col, name in rules.items()}
-    out["N_comment"] = bar_restriction_text(day)
+    scope = {"report_of_record": "record", "first_report": "first", "last_report": "last"}.get(rules.get("N"), "all")
+    out["N_comment"] = bar_restriction_text(day, scope)
     return out
 
 

@@ -114,12 +114,12 @@ table, not here. The same captures always give the same file, byte for byte.
 | F | Forecast seas, "max swell" (ft) | same | Upper end of the first "Seas" range |
 | G | Forecast seas, "max wind wave" (ft) | same | Largest height listed under "Wave detail" |
 | H | Combined seas | not written | The table's formula, F + G |
-| I | Bar report wind, max speed (kt) | Coast Guard observation for the Quillayute River bar on the NWS Portland bar page (`Quillayute_River_Bar_Report`), 9 am capture | Upper end of the wind range, or the text LIGHT/VARIABLE |
+| I | Bar report wind, max speed (kt) | Coast Guard observation for the Quillayute River bar on the NWS Portland bar page (`Quillayute_River_Bar_Report`): the 9 am capture, or the 11 am capture when the 9 am report was not posted on time | Upper end of the wind range, or the text LIGHT/VARIABLE |
 | J | Bar report wind direction | same | Wind direction |
 | K | Bar report seas, "max swell" (ft) | same | Height in the main channel and at the buoy line; the "on the series" height when one is given |
 | L | Bar report wind wave | not written | Left empty, as in the hand-filled table |
 | M | Combined seas | not written | The table's formula, K + L |
-| N | Bar crossing restrictions | both bar report captures, 9 am and 11 am | RESTRICTED if either report is restricted, else NO RESTRICTIONS. The cell note holds the restriction text |
+| N | Bar crossing restrictions | same | RESTRICTED or NO RESTRICTIONS, as that report says. The cell note holds the restriction text |
 | O | Buoy wind speed (kt) | NDBC station 46041, Cape Elizabeth (`Cape_Elizabeth_Buoy`) | Current wind speed |
 | P | Buoy wind direction | same | Current wind direction |
 | Q | Buoy seas, "max swell" (ft) | same | Swell Height (SwH) in the wave summary |
@@ -127,6 +127,14 @@ table, not here. The same captures always give the same file, byte for byte.
 | S | DI station wind direction | same | Wind direction when the page shows one (so far it has not) |
 | T | Bogachiel River at flood level | NWPS gauge BOGW1 (`Bogachiel_River`) | YES when the observed stage is at or above flood stage (37 ft) or the page carries a Flood Warning, else NO |
 | C, U, V | FISHABLE, crab landings | filled by a person | Never written |
+
+The 11 am bar report is a backup. The 9 am report is used whenever it holds
+an observation from that day. When it does not (the Coast Guard had not
+posted yet, so the page still showed an earlier day's report, or none), the
+11 am capture is used and the day is flagged. When neither capture holds a
+report from that day, the latest report is shown and flagged as an old
+observation. A rule that looks at both reports for column N
+(`restricted_if_any`) is kept beside the default.
 
 Two more pages are captured each day. The all-bars page
 (`Coastal_Bar_Reports`) stands in when the bar report page was captured with
@@ -145,8 +153,8 @@ The pages, all public:
 | `Bogachiel_River` | https://water.noaa.gov/gauges/bogw1 |
 | `NOAA_coastal_waters_forecast` | https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=CWF |
 
-The rules follow the way the table has been filled in: the first forecast
-range and one morning reading. Rules that take a maximum over the period or
+The rules follow the way the table is filled in: the first forecast range
+and one morning reading. Rules that take a maximum over the period or
 the day, or the buoy's significant wave height, are kept beside them in
 `fishable_days/derive.py` and can be switched on in one place,
 `DEFAULT_RULES`, if the people who own the table decide the method should
@@ -160,9 +168,9 @@ automatic value equals the hand-entered one:
 
 | D | E | F | G | I | J | K | N | O | P | Q | R | S | T |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 36 | 37 | 32 | 32 | 37 | 35 | 33 | 37 | 35 | 36 | 35 | 37 | 37 | 35 |
+| 36 | 37 | 32 | 32 | 37 | 35 | 33 | 36 | 35 | 36 | 35 | 37 | 37 | 35 |
 
-That is 494 of 518 cells, 95.4 percent. Taken as a pair, F and G agree on
+That is 493 of 518 cells, 95.2 percent. Taken as a pair, F and G agree on
 all 37 days. The remaining differences come from days when a capture was
 missing or the page was still loading (the day is flagged), from rounding,
 and from free text in the forecast or the bar report that can be read in more
