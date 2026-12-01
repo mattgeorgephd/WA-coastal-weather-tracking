@@ -87,8 +87,9 @@ cells by hand from the live page or leave them empty, as you would have.
 **parse problem**
 Something on a page could not be read, or had to be worked out. The flag
 names the page, the capture time and what happened, for example "height read
-from a number written without units" or "wind direction read from a
-misspelling". The value may still be right. Open the PDF and check the cells
+from a number written without units", "wind direction read from a
+misspelling" or "series height read from unusual wording" (the Coast Guard
+wrote something like "10 TO 14 FEET STEEP ON THE SERIES"). The value may still be right. Open the PDF and check the cells
 that page feeds. "The page had no observation on it" means the Coast Guard
 block of the bar report page was empty when it was captured.
 

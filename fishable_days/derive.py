@@ -36,7 +36,7 @@ the captures show (37 days, Dec 1 to Jan 6). Agreement is in days out of 37.
     I,J upper wind bound and direction in the FIRST bar report of the day
         (the 9 am capture); "LIGHT/VARIABLE" as text                 37, 35
     K   main channel / buoy line height in that report, taking the
-        "on the series" value when one is given                      34
+        "on the series" value when one is given                      33
     N   RESTRICTED if either of the day's reports is restricted      37
     O,P current wind speed and direction on the buoy page            35, 36
     Q   Swell Height (SwH) in the buoy's wave summary                35

@@ -373,6 +373,12 @@ _FT = r"(?:FEET|FOOT|FETT|FEEET|FT\b|')"
 _HEIGHT = re.compile(
     r"(?P<less>LESS THAN |UNDER |UP TO )?(?<![\d.])(?P<a>" + _N + r")"
     r"(?:\s*-?\s*(?:TO|-|–)\s*-?\s*(?P<b>" + _N + r"))?\s*-?\s*(?P<unit>" + _FT + r")?")
+# what may follow a height to say which waves it describes: "8 FEET ON THE LULL",
+# "12 FEET ON THE SERIES", and with a describing word in between,
+# "10 TO 14 FEET STEEP ON THE SERIES", "18-TO-20-FOOT BREAKS ON THE SERIES"
+_HEIGHT_TAG = re.compile(
+    r"\s*(?P<extra>(?:STEEP|BREAKS?|BREAKING|BREAKERS?|SWELLS?|SEAS|WAVES?|CHOP)\s+)?"
+    r"(?:ON|IN|DURING|FOR)?\s*(?:THE\s+)?(?P<kind>SERIES|SETS?|LULLS?)\b")
 _LOC = re.compile(r"(IN THE MOUTH|AT THE MOUTH|THE MOUTH|MAIN CHANNEL(?:,)? (?:AND|&)(?: THE)? B(?:UO|OU)Y ?LINE|"
                   r"MAIN CHANNEL|B(?:UO|OU)Y ?LINE)")
 _WIND_START = re.compile(r"\bWIN+D[A-Z]{0,2}\b")
@@ -492,12 +498,16 @@ def _where(key):
     return "main_channel" if "CHANNEL" in key else "buoy_line"
 
 
-def _parse_bar_heights(cond):
+def _parse_bar_heights(cond, notes=None):
     """One entry per location named in the report.
 
     ``lo_ft``/``hi_ft`` is the first range given (the "lull" when one is named),
     ``series_hi_ft`` the highest value said to be "on the series" (or in sets),
     ``occasional_hi_ft`` the highest value introduced by "occasional".
+
+    ``notes``, when given, collects what a person should look at: a series
+    height read from unusual wording, or a report that mentions the series
+    without a height that could be read as one.
     """
     locs = []
     marks = list(_LOC.finditer(cond))
@@ -512,7 +522,11 @@ def _parse_bar_heights(cond):
                  "text": (mk.group(1) + seg).strip(" ,.")}
         found = [h for h in _HEIGHT.finditer(seg)]
         any_unit = any(h.group("unit") for h in found)
+        # "ON THE LULL 10-12 FEET ON THE SERIES 12-14 FEET": the words come
+        # before each height. Otherwise they follow it.
+        words_first = bool(found) and bool(re.search(r"SERIES|SETS?\b|LULLS?", seg[:found[0].start()]))
         prev_end = 0
+        used = 0
         for j, h in enumerate(found):
             a, b = _n(h.group("a")), _n(h.group("b"))
             before = seg[prev_end:h.start()]
@@ -520,9 +534,13 @@ def _parse_bar_heights(cond):
             after = seg[h.end():nxt]
             prev_end = h.end()
             tag = None
-            lead = re.match(r"\s*(?:ON|IN|DURING|FOR)?\s*(?:THE\s+)?(SERIES|SETS?|LULLS?)\b", after)
+            unusual = False
+            lead = None if words_first else _HEIGHT_TAG.match(after)
             if lead:
-                tag = "series" if lead.group(1).startswith("SE") else "lull"
+                tag = "series" if lead.group("kind").startswith("SE") else "lull"
+                unusual = bool(lead.group("extra")) and tag == "series"
+                # the words just read belong to this height, not to the next one
+                prev_end = h.end() + lead.end()
             else:
                 words = re.findall(r"SERIES|SETS?\b|OCC[A-Z]*|LULLS?", before)
                 if words:
@@ -537,9 +555,13 @@ def _parse_bar_heights(cond):
                 continue
             if h.group("less"):
                 lo = 0
+            used += 1
             if tag == "series":
                 if entry["series_hi_ft"] is None or hi > entry["series_hi_ft"]:
                     entry["series_hi_ft"] = _int_if_whole(hi)
+                if unusual and notes is not None and entry["where"] != "mouth":
+                    notes.append("series height read from unusual wording, check it: '%s'"
+                                 % (h.group(0) + after[:lead.end()]).strip())
             elif tag == "occasional":
                 if entry["occasional_hi_ft"] is None or hi > entry["occasional_hi_ft"]:
                     entry["occasional_hi_ft"] = _int_if_whole(hi)
@@ -548,6 +570,10 @@ def _parse_bar_heights(cond):
                              units_missing=not h.group("unit"))
             elif tag is None and (entry["occasional_hi_ft"] is None or hi > entry["occasional_hi_ft"]) and hi > entry["hi_ft"]:
                 entry["occasional_hi_ft"] = _int_if_whole(hi)  # an unlabelled second, larger height
+        if (notes is not None and entry["where"] != "mouth" and entry["series_hi_ft"] is None and used >= 2
+                and re.search(r"\bSERIES\b|\bSETS\b", seg)):
+            notes.append("the report mentions the series, but no height could be read as the series height: '%s'"
+                         % entry["text"])
         locs.append(entry)
     return locs
 
@@ -614,7 +640,9 @@ def _read_bar_block(blk, out):
         return out
     cu = _fix_quoted_printable(cond).upper()
     out["wind"] = _parse_bar_wind(cu, out["problems"])
-    out["heights"] = _parse_bar_heights(cu)
+    notes = []
+    out["heights"] = _parse_bar_heights(cu, notes)
+    out["problems"].extend(notes)
     outer = [h for h in out["heights"] if h["where"] != "mouth"]
     out["channel_buoy_hi_ft"] = max((h["hi_ft"] for h in outer if h["hi_ft"] is not None), default=None)
     out["channel_buoy_series_hi_ft"] = max((h["series_hi_ft"] for h in outer if h["series_hi_ft"] is not None), default=None)

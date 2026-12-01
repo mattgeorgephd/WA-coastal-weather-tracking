@@ -121,3 +121,57 @@ def test_merge_takes_gaps_from_the_second_reading():
 def test_compass_abbreviations():
     assert [parsers.compass_abbrev(s) for s in ("SOUTHEAST", "South-East", "northwesterly", "se", "up")] == \
         ["SE", "SE", "NW", "SE", None]
+
+
+# ---------------------------------------------------- bar report: series heights
+
+def heights(text):
+    notes = []
+    outer = [h for h in parsers._parse_bar_heights(text, notes) if h["where"] != "mouth"]
+    top = lambda key: max((h[key] for h in outer if h[key] is not None), default=None)
+    return (top("hi_ft"), top("series_hi_ft"), top("occasional_hi_ft")), notes
+
+
+def test_series_height_in_the_usual_wording_needs_no_note():
+    got, notes = heights("MAIN CHANNEL AND BUOY LINE 6-8 FEET ON THE LULL AND 8-10 FEET ON THE SERIES, WINDS 5 KNOTS")
+    assert got == (8, 10, None) and notes == []
+    got, notes = heights("MAIN CHANNEL AND BUOY LINE IS 6 TO 8 FEET WITH 10 TO 12 FEET ON THE SERIES. WINDS 5 KNOTS")
+    assert got == (8, 12, None) and notes == []
+
+
+def test_series_height_with_a_describing_word_is_read_and_noted():
+    # the wording of 1 Dec 2026, which used to lose the series height without a word
+    got, notes = heights("IN THE MOUTH 2 TO 4 FEET. MAIN CHANNEL AND BUOY LINE IS 6 TO 8 FEET ON THE LULL "
+                         "AND 10 TO 14 FEET STEEP ON THE SERIES. WINDS ARE 10 TO 15 KNOTS OUT OF THE NORTHWEST.")
+    assert got == (8, 14, None)
+    assert notes == ["series height read from unusual wording, check it: '10 TO 14 FEET STEEP ON THE SERIES'"]
+    got, notes = heights("MAIN CHANNEL 16 TO 18 FEET WITH 18-TO-20-FOOT BREAKS ON THE SERIES. BUOY LINE 16 TO 18 FEET.")
+    assert got == (18, 20, None) and len(notes) == 1
+
+
+def test_breaks_on_the_series_without_a_height_is_not_a_series_height():
+    got, notes = heights("MAIN CHANNEL 14 TO 16 FEET WITH BREAKS ON THE SERIES. BUOY LINE 16 TO 18 FEET. WINDS 20 KNOTS")
+    assert got == (18, None, None) and notes == []
+
+
+def test_words_before_each_height():
+    got, notes = heights("MAIN CHANNEL AND BUOY LINE ON THE LULL 10-12 FEET ON THE SERIES 12-14 FEET "
+                         "OCCASIONAL 16 FEET BREAKS. WINDS OUT OF THE SOUTH 20-25 KNOTS.")
+    assert got == (12, 14, 16) and notes == []
+
+
+def test_a_series_height_that_cannot_be_told_apart_is_reported():
+    got, notes = heights("MAIN CHANNEL AND BUOY LINE IS 6 TO 8 FEET ON THE LULL AND 10 TO 14 FEET "
+                         "CLOSING OUT ON THE SERIES. WINDS 5 KNOTS")
+    assert got[1] is None
+    assert len(notes) == 1 and notes[0].startswith("the report mentions the series, but no height could be read")
+
+
+def test_bar_report_page_of_1_dec_2026():
+    p = parse("2026-12-01_090038_Quillayute_River_Bar_Report.pdf", "bar")
+    assert p["status"] == "Restricted"
+    assert p["restrictions"] == "Recreational:40 / Uninspected Passenger Vessels:40"
+    assert p["obs_datetime"] == "2026-12-01T07:39:43"
+    assert (p["wind"]["hi_kt"], p["wind"]["dir"]) == (15, "NW")
+    assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"]) == (8, 14)
+    assert p["problems"] == ["series height read from unusual wording, check it: '10 TO 14 FEET STEEP ON THE SERIES'"]

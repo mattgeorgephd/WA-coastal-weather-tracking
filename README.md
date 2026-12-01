@@ -158,18 +158,18 @@ automatic value equals the hand-entered one:
 
 | D | E | F | G | I | J | K | N | O | P | Q | R | S | T |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 36 | 37 | 32 | 32 | 37 | 35 | 34 | 37 | 35 | 36 | 35 | 37 | 37 | 35 |
+| 36 | 37 | 32 | 32 | 37 | 35 | 33 | 37 | 35 | 36 | 35 | 37 | 37 | 35 |
 
-That is 495 of 518 cells, 95.6 percent. Taken as a pair, F and G agree on
+That is 494 of 518 cells, 95.4 percent. Taken as a pair, F and G agree on
 all 37 days. The remaining differences come from days when a capture was
 missing or the page was still loading (the day is flagged), from rounding,
 and from free text in the forecast or the bar report that can be read in more
 than one way.
 
-Across the archived captures of three seasons (1,003 pages read), 16 had a
-field that could not be read or had to be inferred: an empty or oddly worded
-bar report, or a river page still loading. The 2023-24 river captures are
-left out of that count; that older page showed the level only as an image.
+Across the archived captures of three seasons (954 pages read), 27 had a
+field that could not be read or had to be inferred: an empty or unusually
+worded bar report, or a river page still loading. The 42 river captures of
+2023-24 are not counted; that older page showed the level only as an image.
 Each such case is flagged on the day it affects.
 
 To repeat the comparison you need the hand-filled workbook, which is not in
