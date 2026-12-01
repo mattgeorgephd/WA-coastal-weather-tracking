@@ -1,0 +1,123 @@
+"""One fixture per page type: the text pdftotext gives for a public page capture."""
+
+from conftest import LIGHT_WIND_BAR, LOADING_RIVER, fixture_text
+
+from fishable_days import captures, parsers
+
+
+def parse(name, source):
+    parsed, _first_only = captures.parse_capture_text(source, fixture_text(name, "plain"), fixture_text(name, "layout"))
+    return parsed
+
+
+def test_marine_forecast_page():
+    p = parse("20251210_090025 AM_NOAA_Forecast.pdf", "forecast")
+    assert p["zone_id"] == "PZZ150"
+    assert p["last_update"] == "205 AM PST Wed Dec 10 2025"
+    assert p["headlines"] == ["Gale Warning", "Small Craft Advisory"]
+    assert p["problems"] == []
+    first = p["periods"][0]
+    assert first["label"] == "Today"
+    # "SW wind 10 to 15 kt, rising to 15 to 20 kt this afternoon. Seas 9 to 11 ft."
+    assert [(w["dir"], w["lo"], w["hi"]) for w in first["wind"]] == [("SW", 10, 15), ("SW", 15, 20)]
+    assert (first["wind_first_dir"], first["wind_max_kt"]) == ("SW", 20)
+    assert first["seas"] == [{"lo": 9, "hi": 11}]
+    assert [(c["dir"], c["ft"], c["period_s"]) for c in first["wave_detail"]] == [("SW", 8, 9), ("W", 11, 11)]
+    assert [x["label"] for x in p["periods"][:4]] == ["Today", "Tonight", "Thu", "Thu Night"]
+
+
+def test_bar_report_page_with_a_restriction():
+    p = parse("20251210_090016 AM_Quillayute_River_Bar_Report.pdf", "bar")
+    assert p["page"] == "barcams"
+    assert p["status"] == "Restricted"
+    assert p["restrictions"] == "Recreational:30 / Uninspected Passenger Vessels:30"
+    assert p["obs_datetime"] == "2025-12-10T07:46:07"
+    assert (p["wind"]["lo_kt"], p["wind"]["hi_kt"], p["wind"]["dir"]) == (5, 5, "S")
+    # "MAIN CHANNEL AND BUOY LINE 8 TO 10 FEET OCCASIONAL 12 FOOT"
+    assert (p["channel_buoy_hi_ft"], p["channel_buoy_occasional_hi_ft"], p["mouth_hi_ft"]) == (10, 12, 4)
+    assert p["conditions"].startswith("IN THE MOUTH 2 TO 4 FEET")
+    assert p["problems"] == []
+
+
+def test_bar_report_page_with_light_and_variable_wind():
+    p = parse(LIGHT_WIND_BAR, "bar")
+    assert p["status"] == "No Restrictions" and p["restrictions"] == "No Restrictions"
+    assert p["wind"]["category"] == "LIGHT/VARIABLE" and p["wind"]["hi_kt"] is None
+    assert p["channel_buoy_hi_ft"] == 4
+    assert p["problems"] == []
+
+
+def test_all_bars_page_row_for_the_quillayute_bar():
+    p = parse("20251210_090026 AM_Coastal_Bar_Reports.pdf", "allbars")
+    assert p["page"] == "allbars"
+    assert p["status"] == "Restricted"
+    assert p["obs_datetime"] == "2025-12-10T07:46:07"
+    assert (p["wind"]["hi_kt"], p["wind"]["dir"], p["channel_buoy_hi_ft"]) == (5, "S", 10)
+
+
+def test_buoy_page():
+    p = parse("20251210_090012 AM_Cape_Elizabeth_Buoy.pdf", "buoy")
+    assert p["station"] == "46041"
+    assert p["obs_gmt"] == "2025-12-10T16:30Z"
+    assert (p["wdir"], p["wspd_kt"], p["gst_kt"]) == ("SW", 21.4, 27.2)
+    assert (p["swh_ft"], p["wave_wvht_ft"], p["wwh_ft"]) == (7.9, 11.2, 7.5)
+    assert len(p["rows"]) == 12 and len(p["wave_rows"]) == 21  # the tables come from the -layout text
+    assert p["rows_max_gst_kt"] == 29.1
+    assert p["problems"] == []
+
+
+def test_buoy_tables_need_the_layout_text():
+    plain_only = parsers.parse_ndbc_station(fixture_text("20251210_090012 AM_Cape_Elizabeth_Buoy.pdf", "plain"))
+    assert plain_only["wave_rows"] == [] and plain_only["wspd_kt"] == 21.4
+
+
+def test_destruction_island_station_page():
+    p = parse("20251210_090006 AM_DI_Station.pdf", "di")
+    assert p["station"] == "DESW1"
+    assert p["obs_gmt"] == "2025-12-10T16:00Z"
+    assert (p["wspd_kt"], p["gst_kt"]) == (22.0, 26.0)
+    assert p["swh_ft"] is None  # a shore station: no waves
+    assert p["rows_max_wspd_kt"] == 31.0
+    assert p["problems"] == []
+
+
+def test_river_gauge_page_with_a_flood_warning():
+    p = parse("20251210_090031 AM_Bogachiel_River.pdf", "river")
+    assert p["page_kind"] == "nwps" and p["gauge"] == "BOGW1"
+    assert p["observed_ft"] == 35.5
+    assert (p["observed_time"], p["observed_tz"]) == ("2025-12-10T08:30", "PST")
+    assert p["flood_stage_ft"] == 37.0
+    assert p["alerts"] == ["Flood Warning"]
+    assert p["problems"] == []
+
+
+def test_river_page_captured_while_still_loading():
+    p = parse(LOADING_RIVER, "river")
+    assert p["page_kind"] == "nwps_loading" and p["observed_ft"] is None
+    assert p["problems"] == ["page was still loading when captured: no data on it"]
+
+
+def test_pages_as_they_looked_at_the_start_of_the_2026_season():
+    fc = parse("20261130_090538 PM_NOAA_Forecast.pdf", "forecast")
+    assert fc["zone_id"] == "PZZ150" and fc["periods"][0]["wind_max_kt"] is not None and fc["problems"] == []
+    bar = parse("20261130_090531 PM_Quillayute_River_Bar_Report.pdf", "bar")
+    assert bar["status"] in ("Restricted", "No Restrictions") and bar["obs_datetime"] and bar["problems"] == []
+    buoy = parse("20261130_090537 PM_Cape_Elizabeth_Buoy.pdf", "buoy")
+    assert buoy["station"] == "46041" and buoy["wspd_kt"] is not None and buoy["swh_ft"] is not None
+    di = parse("20261130_090533 PM_DI_Station.pdf", "di")
+    assert di["station"] == "DESW1" and di["wspd_kt"] is not None
+    river = parse("20261130_090536 PM_Bogachiel_River.pdf", "river")
+    assert river["page_kind"] == "nwps" and river["observed_ft"] is not None and river["problems"] == []
+
+
+def test_merge_takes_gaps_from_the_second_reading():
+    a = {"x": None, "rows": [], "wind": {"hi_kt": None, "category": None}, "problems": ["p1", "p2"]}
+    b = {"x": 3, "rows": [1, 2], "wind": {"hi_kt": 10}, "problems": ["p2"]}
+    merged = parsers.merge_parsed(a, b)
+    assert merged["x"] == 3 and merged["rows"] == [1, 2] and merged["wind"] == {"hi_kt": 10}
+    assert merged["problems"] == ["p2"]  # only what both readings failed on
+
+
+def test_compass_abbreviations():
+    assert [parsers.compass_abbrev(s) for s in ("SOUTHEAST", "South-East", "northwesterly", "se", "up")] == \
+        ["SE", "SE", "NW", "SE", None]

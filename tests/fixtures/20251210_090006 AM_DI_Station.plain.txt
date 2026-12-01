@@ -1,0 +1,605 @@
+HOME
+
+OBSERVATIONS▼
+
+INFORMATION▼
+
+Go
+
+Station ID Search
+
+EDUCATION▼
+
+NEWS▼
+
+SEARCH▼
+
+ABOUT▼
+
+Station List
+
+Station DESW1 - Destruction Island, WA
+Map Type:
+Owned and maintained by National Data Buoy Center
+
+Oceans
+
+
+
+
+C-MAN Station
+MARS payload
+47.675 N 124.485 W (47°40'30" N 124°29'6" W)
+
+Site elevation: 21.3 m above mean sea level
+Air temp height: 31.4 m above site elevation
+Anemometer height: 31.4 m above site elevation
+
+CHS, Esri, GEBCO, G… Powered by Esri
+
+Barometer elevation: 39 m above mean sea level
+
+Large icon indicates selected
+
+Disclaimer
+
+station.
+
+Latest NWS Marine Forecast
+
+Stations with recent data
+Stations with no data in last
+
+Important Notice to Mariners
+
+8 hours
+(24 hours for tsunami stations)
+
+Search And Rescue (SAR) Data
+
+Meteorological Observations from Nearby Stations and
+Ships
+
+View sector pictures for this station
+
+Refresh page every 10 minutes:
+
+Conditions at DESW1 as of
+(10:00 am CST)
+1600 GMT on 12/10/2025:
+Unit of Measure:
+
+Imperial
+
+Time Zone:
+
+Station Local Time
+
+Select
+
+Click on the graph icon in the table below to see a time series plot of the last five days of that observation.
+
+Wind Speed (WSPD):
+
+22 kts
+
+Wind Gust (GST):
+
+26 kts
+
+Atmospheric Pressure (PRES):
+
+29.87 in
+
+Skip Navigation
+
+Help improve this site
+
+Pressure Tendency (PTDY):
+
+-0.01 in ( Falling )
+
+Wind Speed at 10 meters (WSPD10M):
+
+19 kts
+
+Wind Speed at 20 meters (WSPD20M):
+
+21 kts
+
+Combined plot of Wind Speed, Gust, and Air Pressure
+
+Previous observations
+
+TIME
+
+WDIR WSPD GST WVHT DPD APD MWD PRES PTDY ATMP WTMP DEWP SAL
+
+(CST)
+
+in
+
+in
+
+°F
+
+°F
+
+°F
+
+psu
+
+-
+
+29.87
+
+-0.01
+
+-
+
+-
+
+-
+
+-
+
+-
+
+-
+
+29.88
+
+-0.02
+
+-
+
+-
+
+-
+
+-
+
+-
+
+-
+
+-
+
+29.88
+
++0.00
+
+-
+
+-
+
+-
+
+-
+
+-
+
+-
+
+-
+
+-
+
+29.88
+
++0.00
+
+-
+
+-
+
+-
+
+-
+
+27
+
+-
+
+-
+
+-
+
+-
+
+29.90
+
++0.01
+
+-
+
+-
+
+-
+
+-
+
+23
+
+26
+
+-
+
+-
+
+-
+
+-
+
+29.88
+
++0.00
+
+-
+
+-
+
+-
+
+-
+
+-
+
+27
+
+30
+
+-
+
+-
+
+-
+
+-
+
+29.88
+
++0.01
+
+-
+
+-
+
+-
+
+-
+
+-
+
+29
+
+32
+
+-
+
+-
+
+-
+
+-
+
+29.89
+
++0.04
+
+-
+
+-
+
+-
+
+-
+
+-
+
+30
+
+34
+
+-
+
+-
+
+-
+
+-
+
+29.88
+
++0.01
+
+-
+
+-
+
+-
+
+-
+
+-
+
+29
+
+31
+
+-
+
+-
+
+-
+
+-
+
+29.87
+
++0.00
+
+-
+
+-
+
+-
+
+-
+
+-
+
+31
+
+33
+
+-
+
+-
+
+-
+
+-
+
+29.84
+
+-0.08
+
+-
+
+-
+
+-
+
+-
+
+-
+
+28
+
+31
+
+-
+
+-
+
+-
+
+-
+
+29.87
+
+-0.09
+
+-
+
+-
+
+-
+
+-
+
+2025-12-09
+30
+34
+Links which are specific to this station are listed below:
+09:00 pm
+
+-
+
+29.87
+
+-0.13
+
+-
+
+-
+
+-
+
+-
+
+2025-12-10
+
+kts
+
+kts
+
+ft
+
+sec
+
+sec
+
+-
+
+21
+
+23
+
+-
+
+-
+
+-
+
+-
+
+22
+
+24
+
+-
+
+-
+
+-
+
+19
+
+21
+
+-
+
+-
+
+22
+
+23
+
+-
+
+25
+
+-
+
+09:00 am
+2025-12-10
+08:00 am
+2025-12-10
+07:00 am
+2025-12-10
+06:00 am
+2025-12-10
+05:00 am
+2025-12-10
+04:00 am
+2025-12-10
+03:00 am
+2025-12-10
+02:00 am
+2025-12-10
+01:00 am
+2025-12-10
+12:00 am
+2025-12-09
+11:00 pm
+2025-12-09
+
+10:00 pmof Measurements
+Description
+
+Real Time Data in tabular form for the last forty-five days.
+
+Historical Data & Climatic Summaries for quality controlled data for prior months and years.
+
+The weekly status report and the weekly maintenance report also provide valuable station information.
+
+Note that the payload types and the station locations occasionally change.
+
+NDBC on Facebook
+Skip Navigation
+
+NOAA on LinkedIn
+
+NDBC on Twitter
+
+OBSERVATIONS
+
+INFORMATION
+
+EDUCATION
+
+All Stations (Map)
+
+TAO Program Info
+
+Education
+
+Observation Search
+
+DART® Program Info
+
+Historical Observation Search
+
+IOOS® Program Info
+
+Ship Obs Report
+
+Voluntary Observing Ship
+
+BuoyCAMs
+
+Web Data Guide
+
+RSS Feeds
+
+Station Maintenance Schedule
+
+Web Widget
+
+Station Status
+
+NEWS
+News @ NDBC
+NDBC on Facebook
+
+PDF
+
+NDBC on Twitter
+NOAA on LinkedIn
+
+Publications
+
+OTHER NDBC WEBSITES
+Low Bandwidth Website
+
+US Dept of Commerce
+
+Disclaimer
+
+Privacy Policy
+
+National Oceanic and Atmospheric Administration
+
+Information Quality
+
+Freedom of Information Act (FOIA)
+
+Help
+
+About Us
+
+Glossary
+
+Career Opportunities
+
+National Weather Service
+NDBC Data via NetCDF (THREDDS)
+National Data Buoy Center
+3205
+Surface Currents via High Building
+Frequency
+Radar
+OceanSITES
+OSMC
+
+ABOUT US
+About Us
+Visitor Information
+Contact Us
+
+Stennis Space Center, MS, 39529
+webmaster.ndbc@noaa.gov
+
+

@@ -1,0 +1,1035 @@
+HOME
+
+OBSERVATIONS▼
+
+INFORMATION▼
+
+Go
+
+Station ID Search
+
+EDUCATION▼
+
+NEWS▼
+
+SEARCH▼
+
+ABOUT▼
+
+Station List
+
+Station 46041 (LLNR 733)
+
+- CAPE
+
+ELIZABETH - 45NM NW of Aberdeen, WA
+Map Type:
+
+Oceans
+
+Owned and maintained by National Data Buoy Center
+3-meter discus buoy w/ seal cage
+
+
+
+SCOOP payload
+
+
+
+47.351 N 124.741 W (47°21'2" N 124°44'28" W)
+
+Site elevation: sea level
+Air temp height: 3.4 m above site elevation
+
+CHS, Esri, GEBCO, G… Powered by Esri
+
+Anemometer height: 3.8 m above site elevation
+Barometer elevation: 2.4 m above mean sea level
+
+Large icon indicates selected
+
+Disclaimer
+
+station.
+
+Sea temp depth: 2 m below water line
+
+Stations with recent data
+
+Water depth: 131 m
+
+Stations with no data in last
+
+Watch circle radius: 177 yards
+
+8 hours
+(24 hours for tsunami stations)
+
+LINK TO PMEL's pCO2 SITE for their data on this
+Station:
+https://www.pmel.noaa.gov/co2/story/Cape+Elizabeth
+
+Latest NWS Marine Forecast
+
+Important Notice to Mariners
+
+Search And Rescue (SAR) Data
+
+Meteorological Observations from Nearby Stations and
+Buoy Camera Photos taken at 12/01/2026 0410 UTC. Click photo to enlarge.
+Ships
+
+Photos are generally taken hourly during daylight operations.
+
+Refresh page every 10 minutes:
+
+Conditions at 46041 as of
+(8:40 pm PST on 11/30/2026)
+0440 GMT on 12/01/2026:
+Skip Navigation
+
+Help improve this site
+
+Unit of Measure:
+
+Imperial
+
+Time Zone:
+
+Station Local Time
+
+Select
+
+Click on the graph icon in the table below to see a time series plot of the last five days of that observation.
+
+Wind Direction (WDIR):
+
+WNW ( 290 deg true )
+
+Wind Speed (WSPD):
+
+21.4 kts
+
+Wind Gust (GST):
+
+27.2 kts
+
+Atmospheric Pressure (PRES):
+
+29.49 in
+
+Air Temperature (ATMP):
+
+52.3 °F
+
+Water Temperature (WTMP):
+
+55.4 °F
+
+Wind Chill (CHILL):
+
+45.9 °F
+
+Wind Speed at 10 meters (WSPD10M):
+
+23.3 kts
+
+Wind Speed at 20 meters (WSPD20M):
+
+25.3 kts
+
+Combined plot of Wind Speed, Gust, and Air Pressure
+
+Supplemental Measurements
+Lowest 1-minute Pressure
+
+Time (PST)
+
+Pressure
+
+8:33 pm
+
+29.48 in
+
+Highest 1-minute Wind Speed
+
+Time (PST)
+
+8:33 pm
+
+WSPD
+
+23.3 kts
+
+WDIR
+
+WNW ( 300 deg true )
+
+Previous observations
+
+TIME
+
+WDIR WSPD GST WVHT DPD APD MWD PRES PTDY ATMP WTMP DEWP SAL
+
+(PST)
+2026-11-30
+
+kts
+
+kts
+
+ft
+
+sec
+
+sec
+
+13.6
+
+21.4
+
+-
+
+-
+
+-
+
+WSW
+
+7.8
+
+11.7
+
+11.5
+
+WSW
+
+7.8
+
+11.7
+
+SW
+
+7.8
+
+11.7
+
+W
+
+in
+
+in
+
+°F
+
+°F
+
+°F
+
+psu nm
+
+-
+
+29.48
+
+-
+
+53.2
+
+55.4
+
+-
+
+-
+
+11
+
+9.0 SW
+
+29.48
+
+-
+
+53.4
+
+55.4
+
+-
+
+-
+
+11.5
+
+-
+
+9.0 SW
+
+29.47
+
+-
+
+53.4
+
+55.4
+
+-
+
+-
+
+-
+
+-
+
+29.47
+
++0.08
+
+53.2
+
+55.4
+
+53.2
+
+-
+
+08:30 pm
+2026-11-30
+08:20 pm
+2026-11-30
+08:10 pm
+2026-11-30
+08:00 pm
+Skip Navigation
+
+VIS
+
+-
+
+-
+
+2026-11-30
+
+SW
+
+7.8
+
+9.7
+
+11.5
+
+13
+
+9.1 SW
+
+29.47
+
+-
+
+53.4
+
+55.4
+
+53.4
+
+-
+
+SW
+
+7.8
+
+11.7
+
+-
+
+-
+
+-
+
+-
+
+29.46
+
+-
+
+53.4
+
+55.4
+
+53.4
+
+-
+
+SW
+
+7.8
+
+9.7
+
+-
+
+-
+
+-
+
+-
+
+29.46
+
+-
+
+53.4
+
+55.4
+
+53.4
+
+-
+
+SW
+
+7.8
+
+9.7
+
+11.8
+
+12
+
+9.4 SSW
+
+29.45
+
+-
+
+53.4
+
+-
+
+53.4
+
+-
+
+SSW
+
+7.8
+
+9.7
+
+11.8
+
+-
+
+9.4 SSW
+
+29.45
+
+-
+
+53.6
+
+55.4
+
+53.6
+
+-
+
+S
+
+7.8
+
+11.7
+
+29.44
+
++0.07
+
+53.4
+
+55.4
+
+53.2
+
+-
+
+7.8
+9.7
+11.5
+13
+9.5 SW
+29.44
+(8:10
+pm
+PST
+on
+11/30/2026)
+
+-
+
+53.4
+
+55.4
+
+53.4
+
+-
+
+53 2
+
+55 4
+
+53 2
+
+07:50 pm
+2026-11-30
+07:40 pm
+2026-11-30
+07:30 pm
+2026-11-30
+07:20 pm
+2026-11-30
+07:10 pm
+2026-11-30
+
+Wave Summary
+-
+
+07:00 pm
+2026-11-30
+
+-
+
+for 46041 as of
+S
+
+06:50 pm
+
+0410 GMT on 12/01/2026:
+2026-11-30
+
+S
+
+7 8
+
+9 7
+
+11 5
+
+9 5 SW
+
+29 43
+
+These wave data are displayed in rounded times.
+
+Unit of Measure:
+
+Imperial
+
+Time Zone:
+
+Station Local Time
+
+Select
+
+Click on the graph icon in the table below to see a time series plot of the last five days of that observation.
+
+Significant Wave Height (WVHT):
+
+11.5 ft
+
+Swell Height (SwH):
+
+11.2 ft
+
+Swell Period (SwP):
+
+11.4 sec
+
+Swell Direction (SwD):
+
+SW
+
+Wind Wave Height (WWH):
+
+1.3 ft
+
+Wind Wave Period (WWP):
+
+3.8 sec
+
+Wind Wave Direction (WWD):
+
+SSW
+
+Wave Steepness (STEEPNESS):
+
+AVERAGE
+
+Average Wave Period (APD):
+
+9.0 sec
+
+Previous observations
+
+TIME
+(PST)
+2026-11-30 07:40 pm
+Skip Navigation
+
+WVHT SwH SwP
+ft
+
+ft
+
+11.5
+
+11.5
+
+SwD WWH WWP WWD
+
+sec
+12.9 SW
+
+ft
+1.3
+
+STEEPNESS APD
+
+sec
+4.0 S
+
+sec
+SWELL
+
+9.1
+
+2026-11-30 07:10 pm
+
+11.8
+
+11.8
+
+12.1 SSW
+
+1.3
+
+3.4 SSW
+
+SWELL
+
+9.4
+
+2026-11-30 06:40 pm
+
+11.5
+
+11.5
+
+12.9 SW
+
+1.3
+
+3.3 SSW
+
+SWELL
+
+9.5
+
+2026-11-30 06:10 pm
+
+11.5
+
+11.5
+
+12.9 SW
+
+1.3
+
+3.3 SSW
+
+SWELL
+
+9.2
+
+2026-11-30 05:40 pm
+
+11.2
+
+10.8
+
+12.1 SSW
+
+1.6
+
+3.8 SSW
+
+SWELL
+
+9.1
+
+2026-11-30 05:10 pm
+
+12.1
+
+11.8
+
+11.4 SSW
+
+1.6
+
+3.8 S
+
+AVERAGE
+
+9.1
+
+2026-11-30 04:40 pm
+
+10.5
+
+10.2
+
+12.1 SW
+
+1.6
+
+3.7 SE
+
+SWELL
+
+8.6
+
+2026-11-30 04:10 pm
+
+10.2
+
+9.8
+
+12.1 SW
+
+1.6
+
+3.8 SE
+
+SWELL
+
+8.8
+
+2026-11-30 03:40 pm
+
+9.5
+
+9.2
+
+13.8 SW
+
+1.6
+
+3.6 N
+
+SWELL
+
+7.9
+
+2026-11-30 03:10 pm
+
+10.8
+
+10.8
+
+10.0 SSW
+
+1.6
+
+3.8 NNW
+
+AVERAGE
+
+8.3
+
+2026-11-30 02:40 pm
+
+11.2
+
+10.8
+
+10.0 SSW
+
+1.6
+
+3.2 NNE
+
+AVERAGE
+
+8.2
+
+2026-11-30 02:10 pm
+
+11.2
+
+10.8
+
+10.8 SSW
+
+2.0
+
+3.6 NNE
+
+AVERAGE
+
+7.9
+
+2026-11-30 01:40 pm
+
+10.5
+
+10.5
+
+10.8 S
+
+2.0
+
+3.8 NNE
+
+AVERAGE
+
+7.6
+
+2026-11-30 01:10 pm
+
+10.2
+
+9.5
+
+10.0 SSW
+
+3.9
+
+5.9 S
+
+AVERAGE
+
+7.6
+
+2026-11-30 12:40 pm
+
+12.1
+
+11.2
+
+10.8 S
+
+4.6
+
+5.3 S
+
+AVERAGE
+
+7.9
+
+2026-11-30 12:10 pm
+
+11.8
+
+10.8
+
+10.0 S
+
+4.9
+
+7.1 S
+
+AVERAGE
+
+7.9
+
+2026-11-30 11:40 am
+
+11.2
+
+10.5
+
+10.8 SSW
+
+4.3
+
+5.9 S
+
+AVERAGE
+
+7.9
+
+2026-11-30 11:10 am
+
+11.8
+
+11.2
+
+11.4 SW
+
+3.3
+
+4.5 SE
+
+AVERAGE
+
+8.1
+
+Description of Measurements
+2026-11-30 10:40 am
+9.8
+
+8.9
+
+11.4 SW
+
+4.6
+
+5.0 SE
+
+SWELL
+
+7.0
+
+7.7 SSW
+
+SWELL
+
+7.3
+
+Links
+which are
+specific
+station
+listed
+below: 5.6
+10.5
+8.9 are
+12.1
+WSW
+2026-11-30
+10:10
+am to this
+
+Real
+Time
+Data in
+tabular
+form frequency
+for the last(and
+forty-five
+days.
+Plot
+of wave
+energy
+versus
+period)
+
+Historical Data & Climatic Summaries for quality controlled data for prior months and years.
+
+The weekly status report and the weekly maintenance report also provide valuable station information.
+
+Note that the payload types and the station locations occasionally change.
+
+NDBC on Facebook
+
+NOAA on LinkedIn
+
+NDBC on X
+
+OBSERVATIONS
+
+INFORMATION
+
+EDUCATION
+
+All Stations (Map)
+
+TAO Program Info
+
+Education
+
+Observation Search
+
+DART® Program Info
+
+Historical Observation Search
+
+IOOS® Program Info
+
+Ship Obs Report
+
+Voluntary Observing Ship
+
+BuoyCAMs
+
+Web Data Guide
+
+RSS Feeds
+
+Station Maintenance Schedule
+
+Web Widget
+
+Station Status
+
+News @ NDBC
+NDBC on Facebook
+NDBC on X
+NOAA on LinkedIn
+
+Publications
+
+Skip Navigation
+
+PDF
+
+NEWS
+
+OTHER NDBC WEBSITES
+Low Bandwidth Website
+
+Disclaimer
+
+Privacy Policy
+
+NDBC Data via NetCDF (THREDDS)
+National Oceanic and Atmospheric Administration
+
+US Dept of Commerce
+
+Information Quality
+
+Freedom of Information Act (FOIA)
+
+Surface Currents via High Frequency
+Radar Service
+National Weather
+
+Help
+
+Accessibility
+
+Tropical Atmosphere Ocean
+(TAO) Data Buoy Center
+National
+
+Glossary
+
+Career Opportunities
+
+OceanSITES
+
+Building 3205
+
+OSMC
+
+Stennis Space Center, MS, 39529
+webmaster.ndbc@noaa.gov
+
+ABOUT US
+About Us
+NDBC History
+Visitor Information
+Contact Us
+
+

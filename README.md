@@ -1,1 +1,321 @@
-# WA-coastal-weather-tracking
+# WA coastal weather tracking: fishable days, La Push
+
+Each winter day a fisheries technician fills in a table of weather and bar
+conditions for La Push ("Fishable Days, La Push") from screenshots of public
+NOAA and Coast Guard web pages. This repository reads the same screenshots
+and fills in the weather columns automatically. The screenshots stay the
+record: every automatic value names the file it came from, so a person can
+check it.
+
+The pipeline does not decide anything. **FISHABLE (column C), the crab
+landings (columns U and V) and the arithmetic of column H are left exactly as
+the people who own the table define them.** Column C is never written.
+Column H stays the table's own formula, F + G.
+
+## How it works
+
+1. **Capture.** Zapier workflows take eight PDF screenshots every day (seven
+   pages at about 9 am Pacific time, and the bar report again at 11 am) and
+   file each PDF in a Dropbox folder. The workflow sources are in
+   `zapier/workflows/`.
+2. **Hand-off.** Each workflow then adds a small pointer file to the
+   `captures` branch of this repository:
+
+   ```
+   inbox/2026-12-01_090014_NOAA_Forecast.json
+   {"name": "2026-12-01_090014_NOAA_Forecast.pdf",
+    "pdf_url": "https://storage.googleapis.com/getscreenshot-storage/pdfXXXX.pdf",
+    "label": "NOAA_Forecast", "stamp": "2026-12-01_090014",
+    "dropbox_path": "/Fishable_days/2026-12-01_090014_NOAA_Forecast.pdf"}
+   ```
+3. **Read.** The push starts the GitHub Action
+   (`.github/workflows/update-table.yml`). It downloads each waiting PDF,
+   reads its text with `pdftotext`, and stores one small JSON record per
+   capture in `data/<season>/captures/`. The PDF is not stored. The used
+   pointer is deleted; a pointer that fails is moved to `inbox/failed/` with
+   the reason.
+4. **Build.** From all records of the season the Action rebuilds
+   `data/<season>/table_auto.csv`, `data/<season>/captures.csv` and the AUTO
+   workbook `output/<season>/Fishable_Days_La_Push.<years>.AUTO.xlsx`, and
+   commits them to `captures`.
+5. **Deliver.** A Zapier workflow copies the AUTO workbook into the Dropbox
+   folder, beside the screenshots, where the technician opens it.
+
+A season runs from July to June and is written `2026-27`.
+
+### The two branches
+
+`main` holds the code, the tests, the documents and the workflow file.
+Everything written by machines (the pointer files, `data/` and `output/`)
+lives on the branch `captures`, so the history of `main` stays readable. The
+workflow file is the same on both branches; a push to `captures` starts the
+copy that is on `captures`.
+
+The latest AUTO workbook can be downloaded from
+
+```
+https://raw.githubusercontent.com/mattgeorgephd/WA-coastal-weather-tracking/captures/output/<season>/<file>
+```
+
+for example `.../captures/output/2026-27/Fishable_Days_La_Push.2026.2027.AUTO.xlsx`.
+
+### When the Action runs
+
+* on every push to `captures` that touches `inbox/`;
+* every day at 19:30 UTC (11:30 am Pacific standard time) as a safety net;
+* by hand from the Actions tab. A manual run can also rebuild one season from
+  its stored records, which is the way to apply a change in the rules.
+
+Only one run works at a time. A run takes in everything that is waiting, so
+nothing is lost when several pointers arrive together. A run fails, and
+GitHub tells the owner, when a pointer could not be taken in.
+
+### What has to be in place
+
+* The branch `captures` exists and holds the same
+  `.github/workflows/update-table.yml` as `main`.
+* GitHub Actions may write to the repository. The workflow asks for
+  `contents: write` and needs no secrets.
+* Each capture workflow ends by creating its pointer file in `inbox/` on
+  `captures`, with at least `name` (the PDF's file name) and `pdf_url` (an
+  https link to the PDF on an allowed host).
+
+## The AUTO workbook
+
+The sheet `LaPush` has the weather columns in the same rows and columns as
+the official table: title in A1, headers in rows 10 to 13, Dec 1 in row 15,
+through Mar 3 (later if captures continue). Columns C, U and V are empty and
+labelled as filled by a person in the official table. H is F + G and M is
+K + L as formulas, with their results stored in the file so that previews
+show numbers too. Column N follows the technician's convention: "NO
+RESTRICTIONS" on green, "RESTRICTED" on yellow with a cell note holding the
+restriction text. "LIGHT/VARIABLE" is written in I with I and J merged.
+
+The sheet `Review` has one row per date: the flags for that day, the
+automatic values, the file each one came from, when it was captured, the
+page's own observation or issue time, and three aids (see below).
+
+The file is rebuilt from the stored records on every run. Anything typed
+into it is lost at the next run, so checks are recorded in the official
+table, not here. The same captures always give the same file, byte for byte.
+
+## What each column is read from
+
+| Col | Table heading | Page captured (file label) | What is read |
+|---|---|---|---|
+| D | Forecast wind, max speed (kt) | NWS marine zone forecast, zone PZZ150 (`NOAA_Forecast`) | First forecast period: the upper end of the first wind range stated. "SW wind 10 to 15 kt, rising to 15 to 20 kt" gives 15 |
+| E | Forecast wind direction | same | Direction of that first range |
+| F | Forecast seas, "max swell" (ft) | same | Upper end of the first "Seas" range |
+| G | Forecast seas, "max wind wave" (ft) | same | Largest height listed under "Wave detail" |
+| H | Combined seas | not written | The table's formula, F + G |
+| I | Bar report wind, max speed (kt) | Coast Guard observation for the Quillayute River bar on the NWS Portland bar page (`Quillayute_River_Bar_Report`), 9 am capture | Upper end of the wind range, or the text LIGHT/VARIABLE |
+| J | Bar report wind direction | same | Wind direction |
+| K | Bar report seas, "max swell" (ft) | same | Height in the main channel and at the buoy line; the "on the series" height when one is given |
+| L | Bar report wind wave | not written | Left empty, as in the hand-filled table |
+| M | Combined seas | not written | The table's formula, K + L |
+| N | Bar crossing restrictions | both bar report captures, 9 am and 11 am | RESTRICTED if either report is restricted, else NO RESTRICTIONS. The cell note holds the restriction text |
+| O | Buoy wind speed (kt) | NDBC station 46041, Cape Elizabeth (`Cape_Elizabeth_Buoy`) | Current wind speed |
+| P | Buoy wind direction | same | Current wind direction |
+| Q | Buoy seas, "max swell" (ft) | same | Swell Height (SwH) in the wave summary |
+| R | DI station wind speed (kt) | NDBC station DESW1, Destruction Island (`DI_Station`) | Current wind speed |
+| S | DI station wind direction | same | Wind direction when the page shows one (so far it has not) |
+| T | Bogachiel River at flood level | NWPS gauge BOGW1 (`Bogachiel_River`) | YES when the observed stage is at or above flood stage (37 ft) or the page carries a Flood Warning, else NO |
+| C, U, V | FISHABLE, crab landings | filled by a person | Never written |
+
+Two more pages are captured each day. The all-bars page
+(`Coastal_Bar_Reports`) stands in when the bar report page was captured with
+an empty observation; the day is then flagged. The coastal waters forecast
+(`NOAA_coastal_waters_forecast`) is recorded but not read.
+
+The pages, all public:
+
+| File label | Page |
+|---|---|
+| `NOAA_Forecast` | https://marine.weather.gov/MapClick.php?zoneid=PZZ150&TextType=2 |
+| `Quillayute_River_Bar_Report` | https://www.weather.gov/pqr/barcams |
+| `Coastal_Bar_Reports` | https://www.weather.gov/pqr/AllBars |
+| `Cape_Elizabeth_Buoy` | https://www.ndbc.noaa.gov/station_page.php?station=46041 |
+| `DI_Station` | https://www.ndbc.noaa.gov/station_page.php?station=DESW1&tz=PST |
+| `Bogachiel_River` | https://water.noaa.gov/gauges/bogw1 |
+| `NOAA_coastal_waters_forecast` | https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=CWF |
+
+The column headings say MAX, but the hand-filled table holds the first
+forecast range and one morning reading, not the day's maximum. The rules in
+`fishable_days/derive.py` reproduce that hand method. Other rules (period
+maximum, significant wave height and so on) are kept beside them and can be
+switched on in one place, `DEFAULT_RULES`, if the people who own the table
+decide the method should change.
+
+## How well it matches the hand-filled table
+
+The rules were chosen by comparing them with the 37 days a technician filled
+in by hand in 2025-26 (Dec 1 to Jan 6). Days out of 37 on which the
+automatic value equals the hand-entered one:
+
+| D | E | F | G | I | J | K | N | O | P | Q | R | S | T |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 36 | 37 | 32 | 32 | 37 | 35 | 34 | 37 | 35 | 36 | 35 | 37 | 37 | 35 |
+
+That is 495 of 518 cells, 95.6 percent. The 23 cells that differ:
+
+* 10 are F and G on five days when the same two numbers stand in the table
+  in the opposite columns. Taken as a pair, F and G agree on all 37 days.
+* 5 are days when a capture was missing or the page was still loading, so
+  there was nothing to read (the day is flagged).
+* 2 are buoy values the technician entered rounded.
+* 6 are a different reading of the forecast or of the bar report, which the
+  Coast Guard station types as free text.
+
+Across the archived captures of three seasons (1,003 pages read), 16 had a
+field that could not be read or had to be inferred: an empty or oddly worded
+bar report, or a river page still loading. The 2023-24 river captures are
+left out of that count; that older page showed the level only as an image.
+Each such case is flagged on the day it affects.
+
+To repeat the comparison you need the hand-filled workbook, which is not in
+this repository:
+
+```
+python3 tools/validate_2025_26.py --archive /path/to/the/PDF/folders --truth /path/to/hand-filled.xlsx
+```
+
+## How a technician checks a day
+
+Details are in [docs/TECHNICIAN_CHECK.md](docs/TECHNICIAN_CHECK.md). In short:
+
+1. Open the AUTO workbook and go to the `Review` sheet. Find the date.
+2. Read the Flags column. No flag means every expected page was captured at
+   the usual time and read without trouble.
+3. For any value you want to confirm, open the PDF named in the row and
+   compare. The capture time and the page's own time are beside the file name.
+4. Copy the values you accept into the official table and record your check
+   there.
+
+The three AID columns apply the weather clause (seas 12 ft or less, wind
+25 kt or less, river below flood stage) to one source at a time: forecast
+(F and D), bar report (K and I), buoy (Q and O), each with river T. They are
+aids, not determinations.
+
+## Running it yourself
+
+You need Python 3.10 or newer, `openpyxl`, and `pdftotext` from poppler-utils:
+
+```
+sudo apt-get install poppler-utils        # macOS: brew install poppler
+python3 -m pip install openpyxl pytest
+python3 -m pytest                          # all tests run offline
+```
+
+Commands (paths are relative to the current directory, or to `--root`):
+
+```
+# take in every pointer waiting in inbox/, then rebuild
+python3 -m fishable_days ingest-inbox
+
+# take in one capture, from a link or from a PDF on disk
+python3 -m fishable_days ingest --url URL --name 2026-12-01_090014_NOAA_Forecast.pdf
+python3 -m fishable_days ingest --file some.pdf --name 2026-12-01_090014_NOAA_Forecast.pdf
+
+# rebuild a season's CSV files and AUTO workbook from its stored records
+python3 -m fishable_days rebuild --season 2026-27
+
+# backfill: read a whole folder of capture PDFs
+python3 -m fishable_days update --source local --pdf-dir "/path/2025-26 - archive" --season 2025-26
+```
+
+Links are followed only over https to `storage.googleapis.com` and to
+subdomains of `dl.dropboxusercontent.com`, up to 10 MB, and the download
+must be a PDF. A file name must match the pattern of the daily captures.
+
+If a pointer ends up in `inbox/failed/`, read its `error` field. To try it
+again, move the file back to `inbox/` on the `captures` branch. The capture
+service keeps each PDF for 30 days, so the link works for that long. After
+that, use `ingest --file` with the copy in Dropbox.
+
+## Optional: updating the official workbook in place
+
+The daily flow above never touches the official table. For backfill, or if
+the owners later want the pipeline to write into the official workbook, there
+is a second path:
+
+```
+python3 -m fishable_days update --source local --pdf-dir DIR --season 2025-26 \
+    --workbook official.xlsx --out filled.xlsx
+```
+
+It finds the date rows by reading the month in column A, the day in column B
+and the season in the title, and fills only the weather cells (D, E, F, G, I,
+J, K, N, O, P, Q, R, S, T) of those rows. Human edits win: the last value the
+pipeline wrote to each cell is kept in a hidden sheet `_auto`, and a cell is
+written only when it is empty or still holds that value. A value typed by a
+person is never replaced; it is listed on the `Review` sheet instead. In this
+variant the `Review` sheet has the columns "Checked by", "Checked on" and
+"Notes", which belong to the person checking and are kept from run to run.
+The criteria text box, the fonts, borders and notes of the workbook are
+preserved, and formula results are stored in the file.
+
+`tools/backfill_demo.py` runs this path on a copy of a hand-filled workbook
+and reports how the automatic values compare.
+
+## Repository layout
+
+```
+fishable_days/
+  parsers.py     text of a captured page in, plain values out (one parser per page type)
+  derive.py      one rule per table column; DEFAULT_RULES names the ones in use
+  captures.py    PDF to capture record, and the JSON store
+  table.py       records of a season to table rows, with provenance and flags
+  layout.py      builds the AUTO workbook
+  review.py      builds the Review sheet
+  ingest.py      pointer files, download rules, rebuild
+  workbook.py    optional: fills an existing workbook in place
+  xlsxfix.py     keeps the text box, stores formula results, formats notes
+  formulas.py    works out the table's simple formulas
+  __main__.py    command line
+tests/           pytest suite and text fixtures taken from public page captures
+tools/           validate_2025_26.py (rules against a hand-filled season), backfill_demo.py
+zapier/          sources of the capture workflows
+docs/            TECHNICIAN_CHECK.md
+.github/workflows/update-table.yml
+```
+
+On the `captures` branch:
+
+```
+inbox/                      pointer files waiting; inbox/failed/ for those that failed
+data/<season>/captures/     one JSON record per capture
+data/<season>/captures.csv  the same, one readable line per capture
+data/<season>/table_auto.csv
+output/<season>/Fishable_Days_La_Push.<years>.AUTO.xlsx
+```
+
+`table_auto.csv` and the AUTO workbook hold automatic weather values and
+where they came from, nothing a person entered.
+
+## Known limits
+
+* The pipeline reads what a page showed when it was captured. If the page was
+  wrong, late or still loading, so is the value. Flags point at these days.
+* The bar report is typed by hand at the Coast Guard station, with varying
+  wording and the odd typing slip. The reading is best effort, and anything
+  inferred (a missing dash, missing units, a misspelt direction) is flagged.
+* A page that changes its layout may stop being read. The affected cells then
+  stay empty and the day is flagged; nothing is guessed.
+* Column S stays empty because the Destruction Island page shows no wind
+  direction.
+* Times are Pacific time, taken from the file name. The usual window is 8:30
+  to 10:30 am (to 12:30 for the bar report). A capture from another hour is
+  used only when the scheduled one is missing, and is flagged.
+* Records keep the parsed values, not the PDF. A change in the rules can be
+  applied to past days with `rebuild`; a change in a parser needs the PDFs
+  again.
+* Stored formula results cover the simple formulas the table uses (sums, IF,
+  plain arithmetic). Excel and LibreOffice recalculate on opening in any case.
+* The AUTO workbook is rewritten on every run, about eight times a day in
+  season, which adds roughly 40 KB to the history of `captures` each time.
+* In the optional in-place path the workbook is saved with openpyxl, which
+  drops parts it does not know: the printer settings and the separate
+  sensitivity-label part (the label kept in the document properties stays).
+  Close the workbook before it is updated, and do not delete the hidden
+  `_auto` sheet: without it the pipeline treats every filled cell as typed by
+  a person and stops updating it.

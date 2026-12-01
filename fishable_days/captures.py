@@ -1,16 +1,21 @@
 """Capture records: one record per daily capture PDF.
 
 A capture is one PDF screenshot of a public web page (forecast, bar report,
-buoy, ...). This module turns PDF files into plain dict records::
+buoy, ...). This module turns a PDF into a plain dict record and keeps the
+records as small JSON files, one per capture::
 
-    {"name": "20251210_090025 AM_NOAA_Forecast.pdf",   file name
-     "folder": "2025-26 - archive",                    where it was found
-     "stem": "NOAA_Forecast", "source": "forecast",   which page it is
-     "captured_at": "2025-12-10T09:00:25-08:00",       America/Los_Angeles
-     "date": "2025-12-10", "time": "09:00:25",
-     "pdf_created": "2025-12-10T09:00:52-08:00",       from the PDF itself
-     "parsed": {...},                                  parsers.py result
-     "problems": ["..."]}                              what could not be read
+    data/<season>/captures/<file name without .pdf>.json
+
+    {"name": "2026-12-01_090014_NOAA_Forecast.pdf",    file name
+     "stem": "NOAA_Forecast", "source": "forecast",    which page it is
+     "date": "2026-12-01", "time": "09:00:14",
+     "captured_at": "2026-12-01T09:00:14-08:00",        America/Los_Angeles
+     "pdf_created": "2026-12-01T09:00:40-08:00",        from the PDF itself
+     "observed": "issued 205 AM PST Tue Dec 1 2026",    the page's own time
+     "observed_at": "2026-12-01T02:05:00-08:00",
+     "sha256": "...", "size": 224165,                   of the PDF, which is not kept
+     "problems": ["..."],                               what could not be read
+     "parsed": {...}}                                   parsers.py result
 
 The capture time comes from the file name. The PDF creation date is used as
 the hint that settles ambiguous names (``2026121`` is Jan 21 and Dec 1) and as
@@ -19,13 +24,10 @@ the fallback when a name carries no time.
 Text is extracted with ``pdftotext`` (poppler-utils) twice, default mode first
 and ``-layout`` second, and the two parser results are merged; see
 ``parsers.merge_parsed`` for why both are needed.
-
-``write_csv`` / ``read_csv`` keep the records in ``captures.csv``. Besides the
-readable columns the file has a ``parsed_json`` column holding a trimmed copy
-of the parsed dict, so the table can be rebuilt later without the PDFs.
 """
 
 import csv
+import hashlib
 import json
 import os
 import re
@@ -38,12 +40,13 @@ from . import parsers
 
 __all__ = [
     "PACIFIC", "SOURCE_OF_STEM", "PARSER", "PdfToolMissing", "require_pdftotext",
-    "pdf_text", "pdf_created", "parse_capture_text", "make_record", "load_pdf",
-    "find_pdfs", "load_captures", "slim_parsed", "summary_fields", "SUMMARY_FIELDS",
-    "CSV_FIELDS", "write_csv", "read_csv",
+    "pdf_text", "pdf_created", "parse_capture_text", "page_time", "make_record", "load_pdf",
+    "find_pdfs", "load_captures", "safe_capture_name", "record_path", "save_record", "load_records",
+    "summary_fields", "SUMMARY_FIELDS", "CSV_FIELDS", "write_csv",
 ]
 
 PACIFIC = ZoneInfo("America/Los_Angeles")
+RECORD_FORMAT = 1
 
 # file-name stem -> source key used everywhere else ("cwf" has no parser: the
 # coastal waters forecast text product is captured for reference only)
@@ -156,6 +159,54 @@ def parse_capture_text(source, plain_text, layout_text):
     return parsers.merge_parsed(first, second), list(first.get("problems") or [])
 
 
+_FC_STAMP = re.compile(r"(\d{1,2})(\d{2}) ([AP]M) ([A-Z]{3,4}) [A-Z][a-z]{2} ([A-Z][a-z]{2}) (\d{1,2}) (\d{4})")
+
+
+def page_time(source, parsed):
+    """The page's own observation or issue time: ``(text for people, aware datetime or None)``.
+
+    The forecast gives its "Last Update" line, the bar pages the Coast Guard
+    observation time, the NDBC pages the observation time (shown here in
+    Pacific time), the river page the time of the latest observed stage.
+    """
+    parsed = parsed or {}
+    try:
+        if source == "forecast":
+            raw = parsed.get("last_update")
+            if not raw:
+                return None, None
+            m = _FC_STAMP.search(raw)
+            when = None
+            if m:
+                hh, mm, ap, _tz, mon, dd, yy = m.groups()
+                when = datetime.strptime("%s:%s %s %s %s %s" % (hh, mm, ap, mon, dd, yy),
+                                         "%I:%M %p %b %d %Y").replace(tzinfo=PACIFIC)
+            return "issued " + raw, when
+        if source in ("bar", "allbars"):
+            raw = parsed.get("obs_datetime")
+            if not raw:
+                return None, None
+            when = datetime.fromisoformat(raw).replace(tzinfo=PACIFIC)
+            return when.strftime("%Y-%m-%d %H:%M"), when
+        if source in ("buoy", "di"):
+            raw = parsed.get("obs_gmt")
+            if not raw:
+                return None, None
+            when = datetime.strptime(raw, "%Y-%m-%dT%H:%MZ").replace(tzinfo=timezone.utc).astimezone(PACIFIC)
+            return when.strftime("%Y-%m-%d %H:%M %Z"), when
+        if source == "river":
+            raw = parsed.get("observed_time")
+            if not raw:
+                return None, None
+            tz = (parsed.get("observed_tz") or "").upper()
+            zone = timezone.utc if tz in ("UTC", "GMT", "Z") else PACIFIC
+            when = datetime.fromisoformat(raw).replace(tzinfo=zone)
+            return ("%s %s" % (when.strftime("%Y-%m-%d %H:%M"), tz)).strip(), when
+    except ValueError:
+        pass
+    return None, None
+
+
 def _as_local(dt):
     if dt is None:
         return None
@@ -164,12 +215,13 @@ def _as_local(dt):
     return dt.astimezone(PACIFIC)
 
 
-def make_record(name, plain_text="", layout_text="", created=None, hint=None, folder="", extra=None):
+def make_record(name, plain_text="", layout_text="", created=None, hint=None, folder="", data=None):
     """Build the capture record for one file from its name and its two texts.
 
     ``created`` is the PDF creation instant (aware datetime) when known;
-    ``hint`` is any other date that helps settle an ambiguous name, for
-    example the upload time. No I/O happens here.
+    ``hint`` is any other date that helps settle an ambiguous name. ``data``
+    is the PDF's bytes, used only for ``sha256`` and ``size``. No I/O happens
+    here.
     """
     local = _as_local(created)
     if local is not None:
@@ -188,7 +240,10 @@ def make_record(name, plain_text="", layout_text="", created=None, hint=None, fo
            "pdf_created": local.isoformat() if local else None,
            "date": info["date"] or (local.date().isoformat() if local else None),
            "time": info["time"] or (local.strftime("%H:%M:%S") if local else None),
-           "captured_at": None, "parsed": None, "problems": [], "problems_primary_only": []}
+           "captured_at": None, "observed": None, "observed_at": None,
+           "sha256": hashlib.sha256(data).hexdigest() if data is not None else None,
+           "size": len(data) if data is not None else None,
+           "parsed": None, "problems": [], "problems_primary_only": []}
     if rec["date"] and rec["time"]:
         try:
             rec["captured_at"] = datetime.fromisoformat(rec["date"] + "T" + rec["time"]).replace(tzinfo=PACIFIC).isoformat()
@@ -205,18 +260,19 @@ def make_record(name, plain_text="", layout_text="", created=None, hint=None, fo
         rec["parsed"] = parsed
         rec["problems_primary_only"] = first_only
         rec["problems"].extend(p for p in (parsed.get("problems") or []) if p not in rec["problems"])
-    if extra:
-        rec.update(extra)
+        text, when = page_time(source, parsed)
+        rec["observed"], rec["observed_at"] = text, when.isoformat() if when else None
     return rec
 
 
 # ---------------------------------------------------------------- PDFs -> records
 
-def load_pdf(pdf, folder="", hint=None, cache_dir=None, cache_key=None, created=None, name=None):
+def load_pdf(pdf, folder="", hint=None, cache_dir=None, cache_key=None, created=None, name=None, digest=True):
     """Read one capture PDF into a record. Needs ``pdftotext`` on PATH.
 
-    ``cache_dir``/``cache_key`` keep the extracted text between runs (used by
-    the validation tool, which reads a thousand PDFs).
+    ``name`` overrides the file name on disk (a downloaded PDF sits in a
+    temporary file). ``cache_dir``/``cache_key`` keep the extracted text
+    between runs (used by the validation tool, which reads a thousand PDFs).
     """
     name = name or os.path.basename(os.fspath(pdf))
     if created is None:
@@ -230,12 +286,11 @@ def load_pdf(pdf, folder="", hint=None, cache_dir=None, cache_key=None, created=
             return os.path.join(cache_dir, mode, os.path.splitext(cache_key or name)[0] + ".txt")
         plain = pdf_text(pdf, "plain", cached("plain"))
         layout = pdf_text(pdf, "layout", cached("layout"))
-    rec = make_record(name, plain, layout, created=created, hint=hint, folder=folder)
-    try:
-        rec["size"] = os.path.getsize(pdf)
-    except OSError:
-        rec["size"] = None
-    return rec
+    data = None
+    if digest:
+        with open(pdf, "rb") as fh:
+            data = fh.read()
+    return make_record(name, plain, layout, created=created, hint=hint, folder=folder, data=data)
 
 
 def find_pdfs(directories):
@@ -256,44 +311,89 @@ def find_pdfs(directories):
     return sorted(found)
 
 
-def load_captures(directories, cache_dir=None, progress=None):
+def load_captures(directories, cache_dir=None, progress=None, digest=True):
     """Read every PDF under ``directories`` into capture records."""
     require_pdftotext()
     records = []
     for path, label in find_pdfs(directories):
-        records.append(load_pdf(path, folder=label, cache_dir=cache_dir,
+        records.append(load_pdf(path, folder=label, cache_dir=cache_dir, digest=digest,
                                 cache_key=os.path.join(label, os.path.basename(path))))
         if progress:
             progress(len(records), path)
     return records
 
 
-# ------------------------------------------------------------------- CSV storage
+# ------------------------------------------------------------------ JSON storage
 
-def slim_parsed(parsed):
-    """A copy of a parsed dict without its bulky parts.
+_SAFE_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9 _.()\-]{0,150}\.pdf", re.I)
+_STORED_KEYS = ("name", "stem", "source", "date", "time", "captured_at", "pdf_created",
+                "observed", "observed_at", "sha256", "size", "problems", "parsed")
 
-    Kept: everything the derivation rules read. Dropped: the NDBC table rows
-    (their maxima stay), forecast periods after the second, and the text of
-    every forecast period except the first.
+
+def safe_capture_name(name):
+    """Return ``name`` if it is a plain PDF file name, else raise ``ValueError``.
+
+    The record's path is built from this name, so nothing that could leave the
+    captures folder is accepted: no directories, no ``..``, only letters,
+    digits, space and ``_ . ( ) -``.
     """
-    if parsed is None:
-        return None
-    out = {k: v for k, v in parsed.items() if k not in ("rows", "wave_rows")}
-    if "rows" in parsed:
-        out["rows_count"] = len(parsed.get("rows") or [])
-        out["wave_rows_count"] = len(parsed.get("wave_rows") or [])
-    if isinstance(parsed.get("periods"), list):
-        periods = []
-        for i, p in enumerate(parsed["periods"][:2]):
-            p = dict(p)
-            if i > 0:
-                p.pop("text", None)
-            periods.append(p)
-        out["periods"] = periods
-        out["periods_count"] = parsed.get("periods_count", len(parsed["periods"]))
-    return out
+    name = (name or "").strip()
+    if not _SAFE_NAME.fullmatch(name) or ".." in name:
+        raise ValueError("not a plain PDF file name: %r" % (name[:80],))
+    return name
 
+
+def record_path(captures_dir, name):
+    return os.path.join(captures_dir, os.path.splitext(safe_capture_name(name))[0] + ".json")
+
+
+def _dump(rec):
+    """JSON text with one key per line at the top two levels and compact values below."""
+    def compact(v):
+        return json.dumps(v, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    lines = []
+    for key in ("format",) + _STORED_KEYS:
+        value = RECORD_FORMAT if key == "format" else rec.get(key)
+        if isinstance(value, dict) and value:
+            inner = ",\n".join("  %s: %s" % (json.dumps(k), compact(value[k])) for k in sorted(value))
+            lines.append(" %s: {\n%s\n }" % (json.dumps(key), inner))
+        else:
+            lines.append(" %s: %s" % (json.dumps(key), compact(value)))
+    return "{\n" + ",\n".join(lines) + "\n}\n"
+
+
+def save_record(captures_dir, rec):
+    """Write one record as JSON. The same record always gives the same bytes."""
+    path = record_path(captures_dir, rec["name"])
+    os.makedirs(captures_dir, exist_ok=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(_dump(rec))
+    os.replace(tmp, path)
+    return path
+
+
+def load_records(captures_dir):
+    """Every stored record of a season, sorted by capture time."""
+    records = []
+    if not os.path.isdir(captures_dir):
+        return records
+    for fn in sorted(os.listdir(captures_dir)):
+        if not fn.endswith(".json"):
+            continue
+        with open(os.path.join(captures_dir, fn), encoding="utf-8") as fh:
+            rec = json.load(fh)
+        rec.setdefault("problems", [])
+        rec["created_local"] = (rec.get("pdf_created") or "")[:19] or None
+        records.append(rec)
+    return sorted(records, key=sort_key)
+
+
+def sort_key(rec):
+    return (rec.get("date") or "", rec.get("time") or "", rec.get("name") or "")
+
+
+# ------------------------------------------------------------- readable CSV index
 
 SUMMARY_FIELDS = [
     "fc_last_update", "fc_headlines", "fc_first_label", "fc_wind", "fc_wind_max_kt", "fc_wind_max_dir",
@@ -336,14 +436,12 @@ def summary_fields(source, p):
                  bar_channel_buoy_hi_ft=p.get("channel_buoy_hi_ft"), bar_series_hi_ft=p.get("channel_buoy_series_hi_ft"),
                  bar_occasional_hi_ft=p.get("channel_buoy_occasional_hi_ft"), bar_conditions=p.get("conditions"))
     elif source in ("buoy", "di"):
-        rows = p["rows_count"] if "rows_count" in p else len(p.get("rows") or [])
-        wave_rows = p["wave_rows_count"] if "wave_rows_count" in p else len(p.get("wave_rows") or [])
         r.update(st_station=p.get("station"), st_obs_gmt=p.get("obs_gmt"), st_tz_shown=p.get("tz_shown"),
                  st_wdir=p.get("wdir"), st_wspd_kt=p.get("wspd_kt"), st_gst_kt=p.get("gst_kt"),
                  st_wvht_ft=p.get("wave_wvht_ft") if p.get("wave_wvht_ft") is not None else p.get("wvht_ft"),
-                 st_swh_ft=p.get("swh_ft"), st_wwh_ft=p.get("wwh_ft"), st_rows=rows,
+                 st_swh_ft=p.get("swh_ft"), st_wwh_ft=p.get("wwh_ft"), st_rows=len(p.get("rows") or []),
                  st_rows_max_wspd_kt=p.get("rows_max_wspd_kt"), st_rows_max_gst_kt=p.get("rows_max_gst_kt"),
-                 st_wave_rows=wave_rows, st_wave_rows_max_swh_ft=p.get("wave_rows_max_swh_ft"),
+                 st_wave_rows=len(p.get("wave_rows") or []), st_wave_rows_max_swh_ft=p.get("wave_rows_max_swh_ft"),
                  st_wave_rows_max_wvht_ft=p.get("wave_rows_max_wvht_ft"))
     elif source == "river":
         r.update(rv_page_kind=p.get("page_kind"), rv_observed_ft=p.get("observed_ft"), rv_observed_time=p.get("observed_time"),
@@ -353,49 +451,21 @@ def summary_fields(source, p):
     return r
 
 
-CSV_FIELDS = (["date", "time", "source", "name", "folder", "captured_at", "pdf_created", "size", "modified", "problems"]
-              + SUMMARY_FIELDS + ["parsed_json"])
-
-
-def sort_key(rec):
-    return (rec.get("date") or "", rec.get("time") or "", rec.get("name") or "")
+CSV_FIELDS = (["date", "time", "source", "name", "captured_at", "pdf_created", "observed", "sha256", "size", "problems"]
+              + SUMMARY_FIELDS)
 
 
 def write_csv(path, records):
-    """Write capture records to ``captures.csv`` (sorted, so reruns give the same file)."""
+    """Write ``captures.csv``: one readable line per capture (sorted, so reruns give the same file)."""
     os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
     tmp = path + ".tmp"
     with open(tmp, "w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=CSV_FIELDS, lineterminator="\n")
         w.writeheader()
         for rec in sorted(records, key=sort_key):
-            slim = slim_parsed(rec.get("parsed"))
-            row = {"date": rec.get("date"), "time": rec.get("time"), "source": rec.get("source") or "",
-                   "name": rec.get("name"), "folder": rec.get("folder") or "",
-                   "captured_at": rec.get("captured_at"), "pdf_created": rec.get("pdf_created"),
-                   "size": rec.get("size"), "modified": rec.get("modified"),
-                   "problems": "; ".join(rec.get("problems") or []),
-                   "parsed_json": json.dumps(slim, sort_keys=True, separators=(",", ":")) if slim is not None else ""}
-            row.update(summary_fields(rec.get("source"), slim))
+            row = {k: rec.get(k) for k in ("date", "time", "name", "captured_at", "pdf_created", "observed", "sha256", "size")}
+            row["source"] = rec.get("source") or ""
+            row["problems"] = "; ".join(rec.get("problems") or [])
+            row.update(summary_fields(rec.get("source"), rec.get("parsed")))
             w.writerow({k: ("" if v is None else v) for k, v in row.items()})
     os.replace(tmp, path)
-
-
-def read_csv(path):
-    """Read ``captures.csv`` back into records (``parsed`` is the trimmed dict)."""
-    records = []
-    if not os.path.exists(path):
-        return records
-    with open(path, newline="", encoding="utf-8") as fh:
-        for row in csv.DictReader(fh):
-            parsed = json.loads(row["parsed_json"]) if row.get("parsed_json") else None
-            stem = parsers.parse_capture_filename(row["name"])["stem"] or ""
-            size = row.get("size")
-            records.append({
-                "name": row["name"], "folder": row.get("folder") or "", "stem": stem,
-                "source": row.get("source") or None, "date": row.get("date") or None, "time": row.get("time") or None,
-                "captured_at": row.get("captured_at") or None, "pdf_created": row.get("pdf_created") or None,
-                "created_local": (row.get("pdf_created") or "")[:19] or None,
-                "size": int(size) if size and size.isdigit() else None, "modified": row.get("modified") or None,
-                "problems": [p for p in (row.get("problems") or "").split("; ") if p], "parsed": parsed})
-    return records

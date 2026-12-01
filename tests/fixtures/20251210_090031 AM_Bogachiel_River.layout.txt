@@ -1,0 +1,329 @@
+  Flood Inundation Mapping services are now available for 60% of the U.S. population.
+
+                          Additional NWPS resources are available here.
+
+
+
+
+NWRFC / SEW / BOGW1
+
+
+
+
+Bogachiel River near La Push
+Last updated: Dec 10, 2025, 5:01 PM UTC
+
+
+
+
+                                                        Flood Warning
+                                                        Wind Advisory
+
+
+                                                            Help | Glossary | Disclaimer | Information Quality | Privacy Policy |
+
+  Official Forecast        National Water Model Guidance             Career Opportunities | Freedom of Information Act (FOIA)
+
+                                                                       Seasonal Preparedness |       Turn Around Don't Drown |
+
+                                                                                                     NWS Education Resources
+
+                                                               Follow us on X |     OWP on GitHub |        Follow us on YouTube
+                                                                                     Downstream gauge unavailable
+               UPSTREAM GAUGE (BGFW1)
+
+        Warning: no valid ratings curve available. Transformations to and from FEET/CFS/KCFS will not happen.
+
+        No secondary data available. Transformations for Flow data and a secondary Y axis cannot be made at
+
+                                                          this time.
+
+                                  Comments? Questions? Please Contact nwps.webmaster@noaa.gov.
+
+
+
+
+               This page is best viewed in landscape mode.
+                         Bogachiel River near La Push
+                      Latest observed value: 35.5 ft
+                      8:30 AM PST 10-Dec-2025
+                          NWSLI:
+                      Flood Stage isBOGW1,
+                                     37 ft     Reach ID: 23838454
+                            OBSERVED                    FORECAST
+                40
+
+
+                38                               38.00 ft
+                                                 38.00 ft
+
+
+                        Minor: 37 ft
+                36
+                                                   Official
+                                                   Official
+                        Action: 35 ft
+                                                   ​Forecast
+                                                    Forecast
+                34
+   Stage (FT)
+
+
+
+
+                32
+
+
+                30
+
+
+                28
+
+
+                26
+
+                      12 am                                  12 am
+                      Dec 8                                  Dec 12
+ and NWS                                                       BOGW1 (plottin
+                                         Site Time (PST)       0" Datum (NAV
+Created: (09:01 AM PST Dec 10 2025) - Forecast Issued (07:44 AM PST Dec 10 2
+
+
+
+                                                            Dec '25
+                                                            Dec '25
+
+
+
+
+                       Zoom ▾                 7 Dec 2025 → 13 Dec 2025
+
+                Scale to Flood Categories
+
+
+
+                Auto Refresh
+
+
+
+                                                                        CATEGORY          STAGE
+
+         Traces and Thresholds                    Click to               Major Flooding   41 ft
+
+         turn on/off display                                             Minor Flooding   37 ft
+                       Observed (OBS) 12/10/2025 8:30 AM
+                       PST                                               Action           35 ft
+
+                       Official Forecast (FCST) 12/10/2025
+                       7:44 AM PST
+                       Record: 42.6 ft
+                       Low Threshold: 0 ft
+
+
+
+Reliability of the Forecast: Forecast data shown here are guidance values only. Please refer to
+
+your local NWS office.
+
+
+NOTE: Forecasts are issued as needed during times of high water, but are not routinely
+
+available.
+
+
+                     This page is best viewed in landscape mode.
+Flood Impacts
+
+
+   41 - the Bogachiel River will cause major flooding from State Highway 110 near the Bogachiel bridge
+
+   down to its mouth. Deep...swiftly moving water will inundate residential areas and SR 110 in the valley
+
+   near the Bogachiel River bridge. Homes and businesses will be inundated in La Push near the mouth of
+
+   the river. Flooding will occur all along the river including headwaters...tributaries...and other streams
+
+   within and near the Bogachiel River Basin.
+
+
+
+
+   37 - the Bogachiel River will cause flooding of State Highway 110 near the Bogachiel bridge...closing
+
+   the road.
+
+
+
+
+Gauge Info
+
+
+ Coordinates                                                           47.9031, -124.545
+
+
+
+ RFC                                                                   NWRFC
+
+
+
+ State                                                                 WA
+
+
+
+ WFO                                                                   SEW
+
+
+
+ County                                                                Clallam
+
+
+
+ Data Provider(s)
+
+
+
+ US Geological Survey and NWS                                          12043015
+
+
+
+
+Gauge Location
+
+ +
+ –
+
+
+
+
+         1000 ft
+
+
+
+
+  Display BOGW1 marker
+
+            This National
+  Display FEMA's page isFlood
+                          bestHazard
+                               viewed   in landscape mode.
+                                     Layers
+Recent Crests                     Historic Crests
+
+1. 36.08 ft on 01-28-2024 (P)     1. 44.93 ft on 11-15-2021   (P)
+
+2. 38.95 ft on 12-05-2023 (P)     2. 42.64 ft on 11-06-2006
+
+3. 44.93 ft on 11-15-2021   (P)   3. 42.54 ft on 10-16-2003
+
+4. 38.25 ft on 01-02-2021 (P)     4. 41.63 ft on 01-07-2009 (P)
+
+5. 39.29 ft on 02-01-2020 (P)     5. 41.34 ft on 12-03-2007 (P)
+
+SHOW ALL                          SHOW ALL
+
+
+
+
+Vertical Datum Table
+
+
+
+TYPE                                    NAVD88                               NGVD29
+
+
+
+
+Major Flooding                          44.59 ft                             41.00 ft
+
+
+
+Moderate Flooding                       N/A                                  N/A
+
+
+
+Minor Flooding                          40.59 ft                             37.00 ft
+
+
+
+Action                                  38.59 ft                             35.00 ft
+
+
+
+Latest Value                            38.63 ft                             35.04 ft
+
+
+
+Gauge Zero                              3.59 ft                              0.00 ft
+
+
+
+
+Gauge Photos
+
+
+
+
+No Images Found
+
+
+Probability Information
+
+
+
+
+No Images Available
+
+
+Collaborative Agencies
+
+
+The National Weather Service prepares its forecasts and other services in collaboration with agencies like
+               This page is best viewed in landscape mode.
+the US Geological Survey, US Bureau of Reclamation, US Army Corps of Engineers, Natural Resource
+Conservation Service, National Park Service, ALERT Users Group, Bureau of Indian Affairs, and many state
+
+and local emergency managers across the country. For details, please click here.
+
+
+
+
+Resources
+
+Hydrologic Resource Links                              Additional Resource Links
+
+
+    River Forecast Centers                                 NWS Precipitation and River Forecasting
+
+    Text Products                                          Area Hydrographs
+
+    Past Precipitation                                     Inundation Mapping Locations
+
+    Forecast Precipitation                                 Snow Information
+
+    USGS Streamflow Data                                   Flood Smart/National Flood Insurance Program
+
+    USACE real time/archived data query
+
+
+
+
+WFO Information
+Weather Forecast Office
+
+Seattle
+
+7600 Sandpoint Way NE
+
+Seattle, WA 98115-6349
+
+(206) 526-6087
+
+Ask Questions/Webmaster
+
+Official Homepage
+
+
+
+
+             This page is best viewed in landscape mode.
+

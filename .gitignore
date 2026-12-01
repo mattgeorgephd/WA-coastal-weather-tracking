@@ -40,9 +40,6 @@ vignettes/*.pdf
 .Renviron
 .env
 
-# pkgdown site
-docs/
-
 # translation temp files
 po/*~
 
@@ -58,6 +55,8 @@ src/*.dll
 *.xlsx
 *.xlsm
 data/validation/
+# The one exception: the AUTO workbook, which is built from code and holds automatic values only
+!output/**/*.xlsx
 # local working files
 __pycache__/
 *.pyc

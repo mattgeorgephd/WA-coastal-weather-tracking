@@ -1,0 +1,236 @@
+   Update (9/24): Flood Inundation Mapping services now cover nearly 100% of the U.S.
+                                                     Additional FIM resources are available here.
+
+
+
+
+NWRFC / SEW / BOGW1
+
+
+Bogachiel River near La Push
+Last updated: Dec 1, 2026, 5:08 AM UTC
+
+
+
+No watches, warnings or advisories are in effect for this area.
+
+
+
+  Official Forecast                               National Water Model
+
+
+
+
+                         UPSTREAM GAUGE (BGFW1)
+                                                                                                                                       Downstream gauge unavailable
+
+                                           Bogachiel River near La Push
+                                            NWSLI: BOGW1, Reach ID: 23838454
+
+                                     OBSERVED                                                     FORECAST
+             31
+
+                        27.61 ft ❯
+
+
+             30
+
+
+
+             29                                                                    Official
+                                                                                   Official
+      Stage (FT)
+
+
+
+
+                                                                                   ​Forecast
+                                                                                    Forecast
+             28
+
+
+
+             27
+
+
+
+             26
+
+                             12 am                                    12 am                                     12 am
+                            ​ ov 29
+                            N                                         ​Dec 1                                    ​Dec 3
+                                                                Site Time (PST)
+                                                                                                            BOGW1 (plotting HGIRG)
+                                                                                                            "Gage 0" Datum (NAVD88):
+                   US Geological Survey and NWS                                                             3.59'
+
+                               Graph Created: (09:08 PM PST Nov 30 2026) - Forecast Issued (10:58 AM PST Nov 29 2026)
+
+
+
+
+                                                  9 Nov
+                                                  ​9 Nov                                             23
+                                                                                                     ​2
+                                                                                                     233 Nov
+                                                                                                         Nov
+
+
+
+
+                   Zoom        1d         2d         7d       14d         All               28 Nov 2026 → 4 Dec 2026
+
+                     Scale
+                      Thistopage
+                             Flood is
+                                   Categories
+                                      best viewed in landscape mode.                                                                                      Auto
+                                                                                                                                                     Refresh
+                                                          CATEGORY                             STAGE
+           Time Series Click to turn on/off               Major Flooding                       41 ft
+           display                                        Minor Flooding                       37 ft
+                    Observed (OBS) 11/30/2026 8:30 PM
+                    PST                                   Action                               35 ft
+                    Record: 42.6 ft
+                    Low Threshold: 0 ft
+
+
+
+
+       Reliability of the Forecast: Forecast data shown here are guidance values only. Please refer to
+       your local NWS office.
+
+       NOTE: Forecasts are issued as needed during times of high water, but are not routinely
+       available.
+Flood Impacts
+
+   41 - the Bogachiel River will cause major flooding from State Highway 110 near the Bogachiel bridge
+   down to its mouth. Deep...swiftly moving water will inundate residential areas and SR 110 in the valley
+   near the Bogachiel River bridge. Homes and businesses will be inundated in La Push near the mouth of
+   the river. Flooding will occur all along the river including headwaters...tributaries...and other streams
+   within and near the Bogachiel River Basin.
+
+
+
+
+   37 - the Bogachiel River will cause flooding of State Highway 110 near the Bogachiel bridge...closing the
+   road.
+
+
+
+Gauge Info
+
+ Coordinates                                                               47.9031, -124.545
+
+
+ RFC                                                                       NWRFC
+
+
+ State                                                                     WA
+
+
+ WFO                                                                       SEW
+
+
+ County                                                                    Clallam
+
+
+ Data Provider(s)
+
+
+ US Geological Survey and NWS                                              12043015
+
+
+Gauge Location
+ +             This page is best viewed in landscape mode.
+ –
+  Display BOGW1 marker
+  Display FEMA's National Flood Hazard Layers
+
+Recent Crests                   Historic Crests
+1. 37.98 ft on 12-11-2025 (P)   1. 44.93 ft on 11-15-2021 (P)
+2. 36.08 ft on 01-28-2024 (P)   2. 42.64 ft on 11-06-2006
+3. 38.95 ft on 12-05-2023 (P)   3. 42.54 ft on 10-16-2003
+4. 44.93 ft on 11-15-2021 (P)   4. 41.63 ft on 01-07-2009 (P)
+5. 38.25 ft on 01-02-2021 (P)   5. 41.34 ft on 12-03-2007 (P)
+SHOW ALL                        SHOW ALL
+
+Vertical Datum Table
+
+
+TYPE                                   NAVD88                   NGVD29
+
+
+Major Flooding                         44.59 ft                 41.00 ft
+
+
+Moderate Flooding                      N/A                      N/A
+
+
+Minor Flooding                         40.59 ft                 37.00 ft
+
+
+Action                                 38.59 ft                 35.00 ft
+
+
+Latest Value                           31.20 ft                 27.61 ft
+
+
+Gauge Zero                             3.59 ft                  0.00 ft
+
+
+Gauge Photos
+
+
+No Images Found
+Probability This page is best viewed in landscape mode.
+            Information
+No Images Available
+
+Collaborative Agencies
+
+The National Weather Service prepares its forecasts and other services in collaboration with agencies like
+the US Geological Survey, US Bureau of Reclamation, US Army Corps of Engineers, Natural Resource
+Conservation Service, National Park Service, ALERT Users Group, Bureau of Indian Affairs, and many state
+and local emergency managers across the country. For details, please click here.
+
+
+
+
+Resources
+Hydrologic Resource Links                                      Additional Resource Links
+
+    River Forecast Centers                                           NWS Precipitation and River Forecasting
+
+    Text Products                                                    Area Hydrographs
+
+    Past Precipitation                                               Snow Information
+
+    Forecast Precipitation                                           Flood Smart/National Flood Insurance
+                                                                     Program
+    USGS Streamflow Data
+
+    USACE real time/archived data query
+
+
+
+
+WFO Information
+Weather Forecast Office
+Seattle
+7600 Sandpoint Way NE
+Seattle, WA 98115-6349
+(206) 526-6087
+Ask Questions/Webmaster
+                                                                 Seasonal Preparedness |      Turn Around Don't Drown |
+Official Homepage                                                                             NWS Education Resources
+                                                          Follow us on X |      OWP on GitHub |   Follow us on YouTube
+
+
+
+
+                               Comments? Questions? Please Contact nwps.webmaster@noaa.gov.
+
+
+             This page is best viewed in landscape mode.
+

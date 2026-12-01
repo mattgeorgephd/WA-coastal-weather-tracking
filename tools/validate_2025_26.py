@@ -28,114 +28,27 @@ Needs ``pdftotext``/``pdfinfo`` (poppler-utils) and ``openpyxl``.
 import argparse
 import collections
 import csv
-import json
 import os
-import re
-import subprocess
 import sys
-from datetime import date, datetime, timedelta, timezone
-from zoneinfo import ZoneInfo
+from datetime import date
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from fishable_days import derive, parsers  # noqa: E402
+from fishable_days import captures, derive, table  # noqa: E402
 
-PACIFIC = ZoneInfo("America/Los_Angeles")
-SOURCE_OF_STEM = {
-    "NOAA_Forecast": "forecast", "Quillayute_River_Bar_Report": "bar", "Cape_Elizabeth_Buoy": "buoy",
-    "DI_Station": "di", "Bogachiel_River": "river",
-    "Coastal_Bar_Reports": "allbars", "NOAA_coastal_waters_forecast": "cwf", "NOAA_coastal_waters_forcast": "cwf",
-}
-PARSER = {"forecast": parsers.parse_marine_forecast, "bar": parsers.parse_bar_report,
-          "allbars": parsers.parse_all_bars, "buoy": parsers.parse_ndbc_station,
-          "di": parsers.parse_ndbc_station, "river": parsers.parse_river_gauge}
-# Default-mode text keeps label/value pairs and the bar header in reading order, so it is read
-# first for every source; the -layout reading then fills gaps and supplies the NDBC table rows.
-PRIMARY_MODE = {"forecast": "plain", "bar": "plain", "allbars": "plain", "river": "plain",
-                "buoy": "plain", "di": "plain"}
 TABLE_COLS = ["D", "E", "F", "G", "I", "J", "K", "L", "N", "O", "P", "Q", "R", "S", "T"]
 
 
-# ----------------------------------------------------------------- text cache
-
-def _text(pdf, rel, cache, mode):
-    out = os.path.join(cache, mode, os.path.splitext(rel)[0] + ".txt")
-    if not os.path.exists(out):
-        os.makedirs(os.path.dirname(out), exist_ok=True)
-        cmd = ["pdftotext"] + (["-layout"] if mode == "layout" else []) + [pdf, out]
-        subprocess.run(cmd, check=False, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    try:
-        with open(out, encoding="utf-8", errors="replace") as fh:
-            return fh.read()
-    except OSError:
-        return ""
-
-
-def _created(pdf, rel, meta):
-    if rel not in meta:
-        try:
-            res = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True, check=False).stdout
-        except OSError:
-            res = ""
-        m = re.search(r"CreationDate:\s+\w{3} (\w{3})\s+(\d{1,2}) (\d\d:\d\d:\d\d) (\d{4})(?: (\w+))?", res)
-        iso = None
-        if m:
-            try:
-                dt = datetime.strptime("%s %s %s %s" % (m.group(1), m.group(2), m.group(4), m.group(3)), "%b %d %Y %H:%M:%S")
-                iso = dt.replace(tzinfo=timezone.utc).isoformat()
-            except ValueError:
-                pass
-        meta[rel] = iso
-    return datetime.fromisoformat(meta[rel]) if meta[rel] else None
-
+# --------------------------------------------------------- shared with the package
 
 def load_captures(archive, cache):
-    """Index and parse every PDF under ``archive``. Returns a list of dicts."""
-    meta_path = os.path.join(cache, "pdf_created.json")
-    meta = json.load(open(meta_path)) if os.path.exists(meta_path) else {}
-    caps = []
-    for root, _dirs, files in os.walk(archive):
-        for fn in sorted(files):
-            if not fn.lower().endswith(".pdf"):
-                continue
-            pdf = os.path.join(root, fn)
-            rel = os.path.relpath(pdf, archive)
-            created = _created(pdf, rel, meta)
-            local = created.astimezone(PACIFIC) if created else None
-            info = parsers.parse_capture_filename(fn, hint_date=local.date() if local else None)
-            stem = info["stem"] or ""
-            source = SOURCE_OF_STEM.get(stem)
-            cap = {"rel": rel, "folder": os.path.dirname(rel), "name": fn, "stem": stem, "source": source,
-                   "name_style": info["style"], "name_ambiguous": info["ambiguous"],
-                   "name_date": info["date"], "name_time": info["time"],
-                   "created_local": local.strftime("%Y-%m-%dT%H:%M:%S") if local else None,
-                   "date": info["date"] or (local.date().isoformat() if local else None),
-                   "time": info["time"] or (local.strftime("%H:%M:%S") if local else None), "parsed": None}
-            if source in PARSER:
-                first = PRIMARY_MODE[source]
-                second = "layout" if first == "plain" else "plain"
-                a = PARSER[source](_text(pdf, rel, cache, first))
-                b = PARSER[source](_text(pdf, rel, cache, second))
-                cap["parsed"] = parsers.merge_parsed(a, b)
-                cap["problems_primary_only"] = a.get("problems", [])
-            caps.append(cap)
-    os.makedirs(cache, exist_ok=True)
-    json.dump(meta, open(meta_path, "w"))
-    return caps
+    """Index and parse every PDF under ``archive`` (text is cached under ``cache``)."""
+    return captures.load_captures([archive], cache_dir=cache, digest=False)
 
 
-def season_of(d):
-    y, m = int(d[:4]), int(d[5:7])
-    start = y if m >= 7 else y - 1
-    return "%d-%02d" % (start, (start + 1) % 100)
-
-
-def days_from(caps):
-    days = collections.defaultdict(lambda: collections.defaultdict(list))
-    for c in sorted(caps, key=lambda c: (c["date"] or "", c["time"] or "")):
-        if c["parsed"] is not None and c["date"]:
-            item = dict(c["parsed"], capture_time=c["time"], capture_name=c["name"])
-            days[c["date"]][c["source"]].append(item)
-    return days
+season_of = table.season_of
+days_from = table.build_days
+same = table.values_agree
+show = table.show_value
 
 
 # --------------------------------------------------------------- ground truth
@@ -153,24 +66,6 @@ def load_truth(xlsx, first_row=15, season_start=2025):
         d = date(season_start if mo >= 7 else season_start + 1, mo, int(dom)).isoformat()
         truth[d] = {chr(65 + i): row[i] for i in range(22)}
     return truth
-
-
-def same(hand, got):
-    if hand in (None, "") and got in (None, ""):
-        return True
-    if hand in (None, "") or got in (None, ""):
-        return False
-    if isinstance(hand, (int, float)) and isinstance(got, (int, float)):
-        return abs(float(hand) - float(got)) < 0.051
-    return str(hand).strip().upper() == str(got).strip().upper()
-
-
-def show(v):
-    if v is None or v == "":
-        return "-"
-    if isinstance(v, float):
-        return ("%.1f" % v).rstrip("0").rstrip(".")
-    return str(v)
 
 
 # ---------------------------------------------------------------------- main
@@ -213,22 +108,12 @@ def main(argv=None):
             probs = "; ".join("%s x%d" % (k[9:], v) for k, v in sorted(cnt.items()) if k.startswith("problem: "))
             w.writerow([season, source, cnt["captures"], cnt["with_problem"], probs])
             say("  %s %-8s %4d captures, %3d with a problem  %s" % (season, source, cnt["captures"], cnt["with_problem"], probs))
-    unknown = [c["rel"] for c in caps if c["source"] is None]
-    undated = [c["rel"] for c in caps if not c["name_date"]]
+    unknown = [c["name"] for c in caps if c["source"] is None]
+    undated = [c["name"] for c in caps if not c["name_date"]]
     say("  files with an unrecognised source name: %d | names whose date needed the PDF creation time: %d" % (len(unknown), len(undated)))
 
     # ---- 2. per-capture extraction for 2025-26 ------------------------------
-    fields = ["date", "time", "source", "name", "created_local", "problems",
-              "fc_last_update", "fc_headlines", "fc_first_label", "fc_wind", "fc_wind_max_kt", "fc_wind_max_dir",
-              "fc_gust_kt", "fc_seas", "fc_seas_max_ft", "fc_wave_detail", "fc_p2_label", "fc_p2_wind_max_kt", "fc_p2_seas_max_ft",
-              "bar_obs_datetime", "bar_status", "bar_restrictions", "bar_wind_lo_kt", "bar_wind_hi_kt", "bar_wind_dir",
-              "bar_wind_category", "bar_wind_gust_kt", "bar_wind_reconstructed", "bar_mouth_hi_ft",
-              "bar_channel_buoy_hi_ft", "bar_series_hi_ft", "bar_occasional_hi_ft", "bar_conditions",
-              "st_station", "st_obs_gmt", "st_tz_shown", "st_wdir", "st_wspd_kt", "st_gst_kt", "st_wvht_ft",
-              "st_swh_ft", "st_wwh_ft", "st_rows", "st_rows_max_wspd_kt", "st_rows_max_gst_kt",
-              "st_wave_rows", "st_wave_rows_max_swh_ft", "st_wave_rows_max_wvht_ft",
-              "rv_page_kind", "rv_observed_ft", "rv_observed_time", "rv_latest_value_ft", "rv_chart_flags_ft",
-              "rv_forecast_issued", "rv_alerts"]
+    fields = ["date", "time", "source", "name", "created_local", "problems"] + captures.SUMMARY_FIELDS
     with open(os.path.join(args.out, "captures_2025_26.csv"), "w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
@@ -238,40 +123,7 @@ def main(argv=None):
                 continue
             r = {"date": c["date"], "time": c["time"], "source": c["source"], "name": c["name"],
                  "created_local": c["created_local"], "problems": "; ".join(p.get("problems") or [])}
-            if c["source"] == "forecast":
-                ps = p.get("periods") or []
-                p1 = ps[0] if ps else {}
-                p2 = ps[1] if len(ps) > 1 else {}
-                r.update(fc_last_update=p.get("last_update"), fc_headlines="; ".join(p.get("headlines") or []),
-                         fc_first_label=p1.get("label"),
-                         fc_wind=" > ".join("%s %s-%s" % (e["dir"], e["lo"], e["hi"]) for e in p1.get("wind") or []),
-                         fc_wind_max_kt=p1.get("wind_max_kt"), fc_wind_max_dir=p1.get("wind_max_dir"),
-                         fc_gust_kt=p1.get("gust_kt"),
-                         fc_seas=" > ".join("%s-%s" % (e["lo"], e["hi"]) for e in p1.get("seas") or []),
-                         fc_seas_max_ft=p1.get("seas_max_ft"),
-                         fc_wave_detail=" + ".join("%s %sft@%ss" % (e["dir"], e["ft"], e["period_s"]) for e in p1.get("wave_detail") or []),
-                         fc_p2_label=p2.get("label"), fc_p2_wind_max_kt=p2.get("wind_max_kt"), fc_p2_seas_max_ft=p2.get("seas_max_ft"))
-            elif c["source"] in ("bar", "allbars"):
-                wd = p.get("wind") or {}
-                r.update(bar_obs_datetime=p.get("obs_datetime"), bar_status=p.get("status"), bar_restrictions=p.get("restrictions"),
-                         bar_wind_lo_kt=wd.get("lo_kt"), bar_wind_hi_kt=wd.get("hi_kt"), bar_wind_dir=wd.get("dir"),
-                         bar_wind_category=wd.get("category"), bar_wind_gust_kt=wd.get("gust_kt"),
-                         bar_wind_reconstructed=wd.get("reconstructed") or "", bar_mouth_hi_ft=p.get("mouth_hi_ft"),
-                         bar_channel_buoy_hi_ft=p.get("channel_buoy_hi_ft"), bar_series_hi_ft=p.get("channel_buoy_series_hi_ft"),
-                         bar_occasional_hi_ft=p.get("channel_buoy_occasional_hi_ft"), bar_conditions=p.get("conditions"))
-            elif c["source"] in ("buoy", "di"):
-                r.update(st_station=p.get("station"), st_obs_gmt=p.get("obs_gmt"), st_tz_shown=p.get("tz_shown"),
-                         st_wdir=p.get("wdir"), st_wspd_kt=p.get("wspd_kt"), st_gst_kt=p.get("gst_kt"),
-                         st_wvht_ft=p.get("wave_wvht_ft") if p.get("wave_wvht_ft") is not None else p.get("wvht_ft"),
-                         st_swh_ft=p.get("swh_ft"), st_wwh_ft=p.get("wwh_ft"), st_rows=len(p.get("rows") or []),
-                         st_rows_max_wspd_kt=p.get("rows_max_wspd_kt"), st_rows_max_gst_kt=p.get("rows_max_gst_kt"),
-                         st_wave_rows=len(p.get("wave_rows") or []), st_wave_rows_max_swh_ft=p.get("wave_rows_max_swh_ft"),
-                         st_wave_rows_max_wvht_ft=p.get("wave_rows_max_wvht_ft"))
-            elif c["source"] == "river":
-                r.update(rv_page_kind=p.get("page_kind"), rv_observed_ft=p.get("observed_ft"), rv_observed_time=p.get("observed_time"),
-                         rv_latest_value_ft=p.get("latest_value_ft"),
-                         rv_chart_flags_ft=" ".join(str(x) for x in p.get("chart_flags_ft") or []),
-                         rv_forecast_issued=p.get("forecast_issued"), rv_alerts="; ".join(p.get("alerts") or []))
+            r.update(captures.summary_fields(c["source"], p))
             w.writerow(r)
 
     # ---- 3. column rules against the hand-entered values --------------------

@@ -1,0 +1,414 @@
+HOME          OBSERVATIONS▼               INFORMATION▼              EDUCATION▼              NEWS▼             SEARCH▼          ABOUT▼
+
+
+
+Station ID Search                      Go      Station List
+
+
+
+
+Station 46041 (LLNR 733)                                 - CAPE
+
+ELIZABETH - 45NM NW of Aberdeen, WA
+
+
+                                                                                     Map Type:      Oceans
+Owned and maintained by National Data Buoy Center
+
+3-meter discus buoy w/ seal cage
+
+SCOOP payload
+                                                                                    
+47.352 N 124.739 W (47°21'9" N 124°44'22" W)                                        
+Site elevation: sea level
+
+Air temp height: 3.4 m above site elevation
+
+Anemometer height: 3.8 m above site elevation
+
+Barometer elevation: 2.4 m above mean sea level                                  CHS, Esri, GEBCO, G… Powered by Esri
+                                                                               Large icon indicates selected      Disclaimer
+Sea temp depth: 2 m below water line
+                                                                               station.
+Water depth: 131 m
+                                                                                  Stations with recent data
+Watch circle radius: 167 yards                                                    Stations with no data in last
+
+                                                                               8 hours
+
+                                                                               (24 hours for tsunami stations)
+ LINK TO PMEL's pCO2 SITE for their data on this
+
+ Station:
+
+ https://www.pmel.noaa.gov/co2/story/Cape+Elizabeth
+
+
+
+
+Latest NWS Marine Forecast
+
+
+
+Important Notice to Mariners
+
+
+
+Search And Rescue (SAR) Data
+
+
+
+Meteorological Observations from Nearby Stations and
+Buoy Camera Photos taken at 12/10/2025 1610 UTC. Click photo to enlarge.
+Ships
+
+
+
+
+Photos are generally taken hourly during daylight operations.
+
+
+
+
+Refresh page every 10 minutes:
+
+
+
+
+                               Conditions at 46041 as of
+
+                                          (8:30 am PST)
+
+                                 1630 GMT on 12/10/2025:
+
+
+Unit of Measure:      Imperial      Time Zone:       Station Local Time                              Select
+
+Click on the graph icon in the table below to see a time series plot of the last five days of that observation.
+
+
+
+
+ Skip Navigation                                                                                       Help improve this site
+   Wind Direction (WDIR):                                   SW ( 220 deg true )
+
+
+
+   Wind Speed (WSPD):                                       21.4 kts
+
+
+
+   Wind Gust (GST):                                         27.2 kts
+
+
+
+   Atmospheric Pressure (PRES):                             29.88 in
+
+
+
+   Air Temperature (ATMP):                                  54.3 °F
+
+
+
+   Wind Speed at 10 meters (WSPD10M):                       25.3 kts
+
+
+
+   Wind Speed at 20 meters (WSPD20M):                       27.2 kts
+
+
+
+   Combined plot of Wind Speed, Gust, and Air Pressure
+
+
+
+      Supplemental
+
+     Measurements
+
+ Highest 1-minute Wind Speed
+
+
+
+
+Time (PST)     WSPD         WDIR
+
+
+
+
+  8:21 am    23.3 kts       -
+
+
+
+Previous observations
+
+
+
+
+    TIME      WDIR WSPD GST WVHT DPD APD                  MWD PRES PTDY ATMP WTMP DEWP SAL
+
+   (PST)                kts     kts      ft   sec   sec                in      in    °F    °F   °F   psu
+
+
+2025-12-10    SW        21.4    27.2   11.2    11   7.1 W       29.88           -   54.3    -    -     -
+
+  08:20 am
+
+
+2025-12-10    SW        21.4    29.1   11.2     -   7.1 W       29.88           -   54.3    -    -     -
+
+  08:10 am
+
+
+2025-12-10    SSW       21.4    27.2      -     -     -     -   29.88       -0.01   54.5    -    -     -
+
+  08:00 am
+
+
+2025-12-10    SW        21.4    27.2   10.5    11   7.1 W       29.88           -   54.3    -    -     -
+
+  07:50 am
+
+
+2025-12-10    SSW       21.4    27.2      -     -     -     -   29.88           -   54.3    -    -     -
+
+  07:40 am
+
+
+2025-12-10    SSW       21.4    27.2      -     -     -     -   29.88           -   54.3    -    -     -
+
+  07:30 am
+
+
+2025-12-10    SSW       21.4    27.2   11.2    11   7.2 WNW     29.88           -   54.3    -    -     -
+
+  07:20 am
+
+
+2025-12-10    SSW       21.4    25.3   11.2     -   7.2 WNW     29.88           -   54.3    -    -     -
+
+  07:10 am
+
+
+2025-12-10    SW        21.4    25.3      -     -     -     -   29.88       -0.01   54.3    -    -     -
+
+  07:00 am
+
+
+
+ Skip Navigation
+2025-12-10        SW             21.4   27.2         10.5   11     6.9 W              29.88           -    54.3     -    -   -
+
+  06:50 am
+                                         Wave Summary
+2025-12-10        SW             21.4   25.3         10.5      -   6.9 W              29.89           -    54.3     -    -   -
+                           for 46041 as of (8:10 am PST)
+  06:40 am
+
+                                 1610 GMT on 12/10/2025:
+2025-12-10        SW             21.4   27.2            -      -      -          -    29.88           -    54.5     -    -   -
+
+ 06:30 am
+These wave data are displayed in rounded times.
+2025 12 10        SW             21 4   27 2         10 8   11     7 0 WNW            29 89                54 5
+
+Unit of Measure:      Imperial      Time Zone:         Station Local Time                                 Select
+
+Click on the graph icon in the table below to see a time series plot of the last five days of that observation.
+
+
+
+
+    Significant Wave Height (WVHT):                                                        11.2 ft
+
+
+
+    Swell Height (SwH):                                                                    7.9 ft
+
+
+
+
+    Swell Period (SwP):                                                                    11.4 sec
+
+
+
+
+    Swell Direction (SwD):                                                                 W
+
+
+
+    Wind Wave Height (WWH):                                                                7.5 ft
+
+
+
+
+    Wind Wave Period (WWP):                                                                5.9 sec
+
+
+
+
+    Wind Wave Direction (WWD):                                                             SSW
+
+
+
+    Wave Steepness (STEEPNESS):                                                            AVERAGE
+
+
+
+
+    Average Wave Period (APD):                                                             7.1 sec
+
+
+Previous observations
+
+
+
+
+           TIME                  WVHT SwH SwP               SwD WWH WWP WWD STEEPNESS APD
+
+           (PST)                        ft      ft    sec                   ft       sec                           sec
+
+
+2025-12-10 07:40 am                10.5        8.5    11.4 W              6.2        5.9 SSW         AVERAGE       7.1
+
+
+2025-12-10 07:10 am                11.2        8.2    10.8 WNW            7.5        7.7 SSW         AVERAGE       7.2
+
+
+2025-12-10 06:40 am                10.5        6.9    10.8 W              8.2        7.7 SW          AVERAGE       6.9
+
+
+2025-12-10 06:10 am                10.8        8.2    11.4 WNW            7.2        7.7 SSW         AVERAGE       7.0
+
+
+2025-12-10 05:40 am                11.2        7.5    12.1 WNW            8.2        7.7 SSW         AVERAGE       7.1
+
+
+2025-12-10 05:10 am                11.5        8.2    11.4 WNW            7.9        8.3 SW          AVERAGE       7.4
+
+
+2025-12-10 04:40 am                11.2        6.9    11.4 WNW            8.5        7.7 SW          AVERAGE       7.1
+
+
+2025-12-10 04:10 am                10.5        6.9    11.4 WNW            7.9        7.7 SW          AVERAGE       6.9
+
+
+2025-12-10 03:40 am                12.1        9.8    12.1 WNW            7.2        6.7 SSW         SWELL         7.6
+
+
+2025-12-10 03:10 am                11.2        7.5    11.4 W              8.5        7.7 SSW         AVERAGE       7.1
+
+
+2025-12-10 02:40 am                11.5        7.5    12.1 WNW            8.5        7.1 SW          AVERAGE       7.2
+
+
+2025-12-10 02:10 am                10.2        7.2    11.4 W              7.2        7.7 SSW         AVERAGE       7.0
+
+
+2025-12-10 01:40 am                10.5        6.9    12.1 WNW            8.2        7.7 WSW         AVERAGE       6.9
+
+
+ Skip Navigation
+ 2025-12-10 01:10 am               11.2      7.9   12.1 WNW             8.2         8.3 SW        AVERAGE         7.3
+
+
+ 2025-12-10 12:40 am               11.5      8.5   12.1 W               7.2         7.1 SW        SWELL           7.2
+
+
+ 2025-12-10 12:10 am                 9.8     7.2   12.1 WNW             6.9         8.3 W         SWELL           6.8
+
+
+ 2025-12-09 11:40 pm               10.5      7.9   12.1 W               7.2         5.9 SW        SWELL           7.0
+
+
+ 2025-12-09 11:10 pm               10.8      8.2   12.9 WNW             7.2         8.3 SW        SWELL           7.1
+
+
+ 2025-12-09 10:40 pm               10.8      8.9   12.1 W               5.9         7.7 WSW       SWELL           7.2
+
+
+ 2025-12-09 10:10 pm               10.5      8.9   12.9 W               5.9         5.3 SSW       SWELL           7.1
+
+
+ 2025-12-09 09:40 pm               10.8      9.8   12.9 W               4.9         5.3 SW        SWELL           7.2
+
+
+Description
+2025-12-09of Measurements
+            09:10 pm   10.2                  8.9   12.9 W               4.6         6.7 WSW       SWELL           7.2
+
+
+Links which
+   Plot     are energy
+        of wave specificversus
+                         to this frequency
+                                 station are(and
+                                             listed below:
+                                                  period)
+
+
+Real Time Data in tabular form for the last forty-five days.
+
+
+
+Historical Data & Climatic Summaries for quality controlled data for prior months and years.
+
+
+
+The weekly status report and the weekly maintenance report also provide valuable station information.
+
+
+
+Note that the payload types and the station locations occasionally change.
+
+
+
+     NDBC on Facebook                 NOAA on LinkedIn                  NDBC on Twitter
+
+
+OBSERVATIONS                                           INFORMATION                                               EDUCATION
+
+All Stations (Map)                                     TAO Program Info                                          Education
+
+Observation Search                                     DART® Program Info
+                                                                                                                 NEWS
+Historical Observation Search                          IOOS® Program Info
+                                                                                                                 News @ NDBC
+Ship Obs Report                                        Voluntary Observing Ship
+
+BuoyCAMs                                               Web Data Guide         PDF                                     NDBC on Facebook
+
+
+RSS Feeds                                              Station Maintenance Schedule                                   NDBC on Twitter
+
+Web Widget                                             Station Status
+                                                                                                                        NOAA on LinkedIn
+                                                       Publications
+
+
+
+
+OTHER NDBC WEBSITES
+                         US Dept of Commerce                                         Disclaimer            Privacy Policy
+Low Bandwidth Website    National Oceanic and Atmospheric Administration             Information Quality   Freedom of Information Act (FOIA)
+                       National Weather Service                                      Help                  About Us
+NDBC Data via NetCDF (THREDDS)
+                       National Data Buoy Center                                     Glossary              Career Opportunities
+Surface Currents via High Building
+                          Frequency3205
+                                     Radar
+                         Stennis Space Center, MS, 39529
+OceanSITES
+                         webmaster.ndbc@noaa.gov
+OSMC
+
+
+
+ABOUT US
+
+About Us
+
+Visitor Information
+
+Contact Us
+
