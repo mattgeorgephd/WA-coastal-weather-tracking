@@ -53,3 +53,13 @@ rsconnect/
 src/*.o
 src/*.so
 src/*.dll
+
+# Never commit workbooks or anything derived from hand-entered tables
+*.xlsx
+*.xlsm
+data/validation/
+# local working files
+__pycache__/
+*.pyc
+.pytest_cache/
+.cache/
