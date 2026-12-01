@@ -4,11 +4,11 @@ import { createZapierSdk } from "@zapier/zapier-sdk";
 const sdk = createZapierSdk();
 
 // ---- Settings -----------------------------------------------------------------
+// Two copies of this workflow run each day: one at 9:30 am, after the 9 am
+// captures have been read, and one at 11:30 am, after the second bar report.
 const GITHUB_REPO = "mattgeorgephd/WA-coastal-weather-tracking";
 const GITHUB_BRANCH = "captures"; // where the GitHub Action writes the workbook
 const DROPBOX_FOLDER = "/Fishable_days";
-// The run starts at 9:30 am. The second copy follows the 11 am bar report.
-const SECOND_COPY_AFTER_SECONDS = 2 * 60 * 60;
 const MIN_WORKBOOK_BYTES = 5000; // a real workbook is far larger than this
 const CHECK_ATTEMPTS = 3;
 const RETRY_DELAY_SECONDS = 60;
@@ -19,7 +19,6 @@ type Input = {
 };
 
 type Lookup = { found: boolean; status: number; size: number; sha: string; url: string };
-type Copy = { copied: boolean; reason?: string; sha?: string; path?: unknown };
 
 // Year and month in Pacific time, from the trigger.
 function yearMonthFromTrigger(input: Input | null | undefined): number[] | null {
@@ -73,11 +72,6 @@ async function lookUp(path: string): Promise<Lookup> {
   };
 }
 
-const whyNot = (lookup: Lookup) =>
-  lookup.status === 404
-    ? "the workbook is not on GitHub yet"
-    : "the file on GitHub is too small to be a workbook";
-
 export default defineDurable<Input>(
   "fishable-days-auto-table-to-dropbox",
   async (ctx, input) => {
@@ -88,78 +82,47 @@ export default defineDurable<Input>(
 
     // The workbook is looked up on GitHub first, so a missing or broken file is
     // never copied over the good one in Dropbox.
-    const first = await ctx.step({
+    const found = await ctx.step({
       name: "Look up workbook on GitHub",
       maxAttempts: CHECK_ATTEMPTS,
       retryDelaySeconds: RETRY_DELAY_SECONDS,
       run: async () => lookUp(book.path),
     });
 
-    let firstCopy: Copy = { copied: false, reason: whyNot(first) };
-    if (first.found) {
-      const uploadFile = await ctx.step("Upload File in Dropbox", async () => {
-        return sdk.runAction({
-          app: "dropbox",
-          actionType: "write",
-          action: "file",
-          connection: "dropbox_connection",
-          inputs: {
-            directory: DROPBOX_FOLDER,
-            root_id: "YOUR_DROPBOX_ROOT_ID",
-            file: first.url,
-            overwrite: true,
-            new_name: book.name,
-            new_extension: ".xlsx",
-            include_sharing_link: "no",
-          },
-        });
-      });
-      firstCopy = {
-        copied: true,
-        sha: first.sha,
-        path: (uploadFile.data[0] as Record<string, unknown> | undefined)?.path,
+    if (!found.found) {
+      return {
+        workbook: book.path,
+        copied: false,
+        reason:
+          found.status === 404
+            ? "the workbook is not on GitHub yet"
+            : "the file on GitHub is too small to be a workbook",
       };
     }
 
-    await ctx.wait("Wait for the 11 am bar report", SECOND_COPY_AFTER_SECONDS);
-
-    const second = await ctx.step({
-      name: "Look up workbook on GitHub again",
-      maxAttempts: CHECK_ATTEMPTS,
-      retryDelaySeconds: RETRY_DELAY_SECONDS,
-      run: async () => lookUp(book.path),
+    const uploadFile = await ctx.step("Upload File in Dropbox", async () => {
+      return sdk.runAction({
+        app: "dropbox",
+        actionType: "write",
+        action: "file",
+        connection: "dropbox_connection",
+        inputs: {
+          directory: DROPBOX_FOLDER,
+          root_id: "YOUR_DROPBOX_ROOT_ID",
+          file: found.url,
+          overwrite: true,
+          new_name: book.name,
+          new_extension: ".xlsx",
+          include_sharing_link: "no",
+        },
+      });
     });
 
-    let secondCopy: Copy;
-    if (!second.found) {
-      secondCopy = { copied: false, reason: whyNot(second) };
-    } else if (first.found && second.sha === first.sha) {
-      secondCopy = { copied: false, reason: "unchanged since the first copy" };
-    } else {
-      const uploadFileAgain = await ctx.step("Upload File in Dropbox again", async () => {
-        return sdk.runAction({
-          app: "dropbox",
-          actionType: "write",
-          action: "file",
-          connection: "dropbox_connection",
-          inputs: {
-            directory: DROPBOX_FOLDER,
-            root_id: "YOUR_DROPBOX_ROOT_ID",
-            file: second.url,
-            overwrite: true,
-            new_name: book.name,
-            new_extension: ".xlsx",
-            include_sharing_link: "no",
-          },
-        });
-      });
-      secondCopy = {
-        copied: true,
-        sha: second.sha,
-        path: (uploadFileAgain.data[0] as Record<string, unknown> | undefined)?.path,
-      };
-    }
-
-    return { workbook: book.path, first: firstCopy, second: secondCopy };
+    return {
+      workbook: book.path,
+      copied: true,
+      sha: found.sha,
+      path: (uploadFile.data[0] as Record<string, unknown> | undefined)?.path,
+    };
   },
 );
