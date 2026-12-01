@@ -237,8 +237,13 @@ def build_row(d, day_all, rules=None):
         elif record is not None and earlier:
             flags.append("fallback: the %s bar report was not posted on time, bar values read from the %s report" % (
                 _hhmm(earlier[0]), _hhmm(record)))
-        if too_few and (record is None or not derive._posted_on_time(record)):
-            flags.append(count_flag)
+        if record is None:
+            stale = [b for b in bars + list(day.get("allbars") or []) if b.get("conditions")]
+            if stale:
+                flags.append("old observation: no bar report from this day in the captures, "
+                             "columns I, J, K and N are left empty")
+            if too_few:
+                flags.append(count_flag)
 
     checked = []  # the captures whose content matters for this row, in a stable order
     for source in SOURCE_ORDER:
