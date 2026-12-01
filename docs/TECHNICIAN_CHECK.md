@@ -79,7 +79,9 @@ A flag starts with its kind. Several flags on one day are listed one per line.
 
 **missing capture**
 An expected page has no PDF for that day (forecast, bar report, buoy, DI
-station or river), or only one of the two bar reports was found. The cells
+station or river), or only one of the two bar reports was found. Until the
+11 am bar report has arrived, "1 of 2 bar report captures found" is normal;
+it clears in the 11:30 copy. The cells
 that page feeds are empty. Look in the Dropbox folder: if the PDF is there
 after all, tell whoever looks after the pipeline; if it is not, fill the
 cells by hand from the live page or leave them empty, as you would have.
