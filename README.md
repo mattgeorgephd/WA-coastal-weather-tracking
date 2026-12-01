@@ -38,10 +38,12 @@ Column H stays the table's own formula, F + G.
    `data/<season>/table_auto.csv`, `data/<season>/captures.csv` and the AUTO
    workbook `output/<season>/Fishable_Days_La_Push.<years>.AUTO.xlsx`, and
    commits them to `captures`.
-5. **Deliver.** One more Zapier workflow copies the AUTO workbook into the
-   Dropbox folder, beside the screenshots, at about 9:30 am and again at
-   about 11:30 am (after the second bar report). It looks the file up on
-   GitHub first, so a missing file is never copied over a good one.
+5. **Deliver.** Two small Zapier workflows copy the AUTO workbook into the
+   Dropbox folder, beside the screenshots: one at 9:30 am and one at
+   11:30 am, after the second bar report. Each looks the file up on GitHub
+   first, so a missing file is never copied over a good one. Both run the
+   same source, `zapier/workflows/fishable-days-auto-table-to-dropbox.ts`;
+   the 11:30 one only has another name and trigger time.
 
 A season runs from July to June and is written `2026-27`.
 
