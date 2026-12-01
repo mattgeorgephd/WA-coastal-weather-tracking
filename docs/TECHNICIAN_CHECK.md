@@ -11,7 +11,8 @@ fill in, in the official table.
   the record. Since December 2026 the names look like
   `2026-12-01_090014_NOAA_Forecast.pdf`: date, time (24 hour, Pacific), page.
 * **The AUTO workbook**, `Fishable_Days_La_Push.<years>.AUTO.xlsx`, in the
-  same folder. It is rebuilt after every capture.
+  same folder. The copy in Dropbox is refreshed at about 9:30 am and again
+  at about 11:30 am, after the second bar report.
   * Sheet `LaPush` has the weather columns in the same rows and columns as
     the official table.
   * Sheet `Review` has one row per date with everything needed to check it.

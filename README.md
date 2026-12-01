@@ -38,8 +38,10 @@ Column H stays the table's own formula, F + G.
    `data/<season>/table_auto.csv`, `data/<season>/captures.csv` and the AUTO
    workbook `output/<season>/Fishable_Days_La_Push.<years>.AUTO.xlsx`, and
    commits them to `captures`.
-5. **Deliver.** A Zapier workflow copies the AUTO workbook into the Dropbox
-   folder, beside the screenshots, where the technician opens it.
+5. **Deliver.** One more Zapier workflow copies the AUTO workbook into the
+   Dropbox folder, beside the screenshots, at about 9:30 am and again at
+   about 11:30 am (after the second bar report). It looks the file up on
+   GitHub first, so a missing file is never copied over a good one.
 
 A season runs from July to June and is written `2026-27`.
 
@@ -67,8 +69,10 @@ for example `.../captures/output/2026-27/Fishable_Days_La_Push.2026.2027.AUTO.xl
   its stored records, which is the way to apply a change in the rules.
 
 Only one run works at a time. A run takes in everything that is waiting, so
-nothing is lost when several pointers arrive together. A run fails, and
-GitHub tells the owner, when a pointer could not be taken in.
+nothing is lost when several pointers arrive together. A run is marked as
+failed when a pointer could not be taken in. GitHub then emails the account
+that pushed the pointer, if that account has notifications for failed Actions
+runs turned on.
 
 ### What has to be in place
 
@@ -139,32 +143,28 @@ The pages, all public:
 | `Bogachiel_River` | https://water.noaa.gov/gauges/bogw1 |
 | `NOAA_coastal_waters_forecast` | https://forecast.weather.gov/product.php?site=SEW&issuedby=SEW&product=CWF |
 
-The column headings say MAX, but the hand-filled table holds the first
-forecast range and one morning reading, not the day's maximum. The rules in
-`fishable_days/derive.py` reproduce that hand method. Other rules (period
-maximum, significant wave height and so on) are kept beside them and can be
-switched on in one place, `DEFAULT_RULES`, if the people who own the table
-decide the method should change.
+The rules follow the way the table has been filled in: the first forecast
+range and one morning reading. Rules that take a maximum over the period or
+the day, or the buoy's significant wave height, are kept beside them in
+`fishable_days/derive.py` and can be switched on in one place,
+`DEFAULT_RULES`, if the people who own the table decide the method should
+change.
 
 ## How well it matches the hand-filled table
 
-The rules were chosen by comparing them with the 37 days a technician filled
-in by hand in 2025-26 (Dec 1 to Jan 6). Days out of 37 on which the
+The rules were chosen by comparing them with 37 days filled in by hand in
+2025-26 (Dec 1 to Jan 6). Days out of 37 on which the
 automatic value equals the hand-entered one:
 
 | D | E | F | G | I | J | K | N | O | P | Q | R | S | T |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | 36 | 37 | 32 | 32 | 37 | 35 | 34 | 37 | 35 | 36 | 35 | 37 | 37 | 35 |
 
-That is 495 of 518 cells, 95.6 percent. The 23 cells that differ:
-
-* 10 are F and G on five days when the same two numbers stand in the table
-  in the opposite columns. Taken as a pair, F and G agree on all 37 days.
-* 5 are days when a capture was missing or the page was still loading, so
-  there was nothing to read (the day is flagged).
-* 2 are buoy values the technician entered rounded.
-* 6 are a different reading of the forecast or of the bar report, which the
-  Coast Guard station types as free text.
+That is 495 of 518 cells, 95.6 percent. Taken as a pair, F and G agree on
+all 37 days. The remaining differences come from days when a capture was
+missing or the page was still loading (the day is flagged), from rounding,
+and from free text in the forecast or the bar report that can be read in more
+than one way.
 
 Across the archived captures of three seasons (1,003 pages read), 16 had a
 field that could not be read or had to be inferred: an empty or oddly worded

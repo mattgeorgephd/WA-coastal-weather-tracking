@@ -24,33 +24,30 @@ Table columns (sheet "LaPush"):
 
 H = F + G and M = K + L are formulas in the sheet and are not derived here.
 
-How the 2025-26 table was filled by hand (37 days, Dec 1 to Jan 6), as far as
-the captures show. Match counts are days out of 37.
+The default rules follow the way the 2025-26 table was filled in, as far as
+the captures show (37 days, Dec 1 to Jan 6). Agreement is in days out of 37.
 
     D   upper bound of the FIRST wind range in the first forecast period;
         later "becoming / rising to" ranges and gusts are not used   36
     E   direction of that first range                                37
-    F,G one is the upper bound of the FIRST "Seas" range, the other a
-        "Wave detail" height (the largest on 36 days). Which of the two
-        went in F and which in G varied: F = Seas, G = detail on 32 days  32, 32
+    F   upper bound of the FIRST "Seas" range                        32
+    G   largest height listed under "Wave detail"                    32
+        (taken as a pair, F and G agree on all 37 days)
     I,J upper wind bound and direction in the FIRST bar report of the day
         (the 9 am capture); "LIGHT/VARIABLE" as text                 37, 35
     K   main channel / buoy line height in that report, taking the
         "on the series" value when one is given                      34
     N   RESTRICTED if either of the day's reports is restricted      37
     O,P current wind speed and direction on the buoy page            35, 36
-    Q   Swell Height (SwH) in the buoy's wave summary: swell only,
-        not the significant wave height                              35
+    Q   Swell Height (SwH) in the buoy's wave summary                35
     R   current wind speed on the Destruction Island page            37
     T   YES when the stage is at flood stage or the page carries a
         Flood Warning                                                35
 
-So the column headers say MAX, but the hand values are the first-stated
-forecast range and a single morning reading, not the day's maximum; and
-H = F + G adds a wave component to a "Seas" figure that already includes it.
-``DEFAULT_RULES`` reproduces the hand method. The alternative rules
-(``period_max``, ``seas_max``, ``wvht_current`` ...) are there for whoever
-decides the method should change.
+These rules read the first-stated forecast range and one morning reading.
+Rules that take a maximum over the period or the day (``period_max``,
+``seas_max``, ``wvht_current`` ...) are kept beside them, so the people who
+own the table can change the method in one place.
 """
 
 FLOOD_STAGE_FT = 37.0  # Bogachiel River near La Push (BOGW1), NWS minor flood stage
