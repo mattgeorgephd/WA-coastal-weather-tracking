@@ -81,12 +81,14 @@ def test_several_pointers_at_once(tmp_path, fake_pdftotext, monkeypatch):
     assert rec["parsed"]["periods"][0]["wind"][0]["hi"] == 15
     assert "pdf_url" not in rec and "storage.googleapis.com" not in json.dumps(rec)   # the link is not kept
     table_csv = (data / "2026-27" / "table_auto.csv").read_text().splitlines()
-    assert len(table_csv) == 2 and table_csv[1].startswith("2026-12-01,15,SW,11,11,5,S,10,RESTRICTED,")
+    # the pages are those of 10 Dec 2025 filed as captures of 1 Dec 2026, so the bar report on them is
+    # not from the capture day and the bar report columns (I, J, K, N and the note) stay empty
+    assert len(table_csv) == 2 and table_csv[1].startswith("2026-12-01,15,SW,11,11,,,,,,21.4,SW,7.9,22,,YES,")
     assert (data / "2026-27" / "captures.csv").read_text().count("\n") == 8
     book = output / "2026-27" / "Fishable_Days_La_Push.2026.2027.AUTO.xlsx"
     ws = load_workbook(str(book))["LaPush"]
     assert ws["A1"].value == "FISHABLE DAYS - LA PUSH 2026-27 (AUTO)"
-    assert (ws["D15"].value, ws["N15"].value, ws["T15"].value) == (15, "RESTRICTED", "YES")
+    assert (ws["D15"].value, ws["N15"].value, ws["T15"].value) == (15, None, "YES")
     assert not list(tmp_path.rglob("*.pdf"))                    # no PDF is stored anywhere
 
 

@@ -113,8 +113,12 @@ for that morning.
 **old observation**
 The page itself showed an old reading: a bar observation from another day, a
 buoy or station reading more than 3 hours old, a river level more than 6
-hours old, or a forecast issued more than 14 hours before the capture. The
-value was read correctly but may not describe that morning.
+hours old, or a forecast issued more than 14 hours before the capture. For
+the buoy, the station, the river and the forecast the value was read
+correctly but may not describe that morning. For the bar report it is
+stricter: when neither the 9 am nor the 11 am capture shows a report from
+that day, columns I, J, K and N are left empty. The flag names the report
+that was on the page, so you can open that PDF and decide what to enter.
 
 **fallback**
 The bar values (I, J, K, N) did not come from the 9 am bar report. Either the

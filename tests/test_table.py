@@ -114,8 +114,24 @@ def test_old_observation_with_no_backup_capture_says_so():
     stale = record("20251210_090016 AM_Quillayute_River_Bar_Report.pdf", as_name="20251211_090016 AM_Quillayute_River_Bar_Report.pdf")
     row = table.build_table([stale])[0]
     assert "old observation: bar report 09:00 shows an observation from 2025-12-10 07:46" in row["flags"]
+    assert "old observation: no bar report from this day in the captures, columns I, J, K and N are left empty" in row["flags"]
     assert "missing capture: 1 of 2 bar report captures found (09:00)" in row["flags"]
-    assert row["values"]["K"] == 10  # the old report is still shown until a report from the day arrives
+    # an older report is never passed off as the day's
+    assert [row["values"][c] for c in "IJKN"] == [None, None, None, None] and row["N_comment"] is None
+    assert row["provenance"]["K"]["files"] == [] and [e["used"] for e in row["sources"]["bar"]] == [False]
+
+
+def test_bar_columns_stay_empty_when_neither_capture_has_a_report_from_the_day():
+    nine = record("20251210_090016 AM_Quillayute_River_Bar_Report.pdf", as_name="20251211_090016 AM_Quillayute_River_Bar_Report.pdf")
+    eleven = record("20251210_110012 AM_Quillayute_River_Bar_Report.pdf", as_name="20251211_110012 AM_Quillayute_River_Bar_Report.pdf")
+    buoy = record("20251210_090012 AM_Cape_Elizabeth_Buoy.pdf", as_name="20251211_090012 AM_Cape_Elizabeth_Buoy.pdf")
+    row = table.build_table([nine, eleven, buoy])[0]
+    assert [row["values"][c] for c in "IJKN"] == [None, None, None, None]
+    assert row["values"]["O"] == 21.4  # the other pages are not affected
+    assert "old observation: bar report 09:00 shows an observation from 2025-12-10 07:46" in row["flags"]
+    assert "old observation: bar report 11:00 shows an observation from 2025-12-10 09:00" in row["flags"]
+    assert "old observation: no bar report from this day in the captures, columns I, J, K and N are left empty" in row["flags"]
+    assert not [f for f in row["flags"] if "bar report captures found" in f]
 
 
 def test_the_11_am_bar_report_is_only_a_backup():

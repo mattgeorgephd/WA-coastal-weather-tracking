@@ -132,9 +132,10 @@ The 11 am bar report is a backup. The 9 am report is used whenever it holds
 an observation from that day. When it does not (the Coast Guard had not
 posted yet, so the page still showed an earlier day's report, or none), the
 11 am capture is used and the day is flagged. When neither capture holds a
-report from that day, the latest report is shown and flagged as an old
-observation. A rule that looks at both reports for column N
-(`restricted_if_any`) is kept beside the default.
+report from that day, columns I, J, K and N are left empty and the day is
+flagged: an older report is never passed off as the day's. A rule that looks
+at both reports for column N (`restricted_if_any`) is kept beside the
+default.
 
 Two more pages are captured each day. The all-bars page
 (`Coastal_Bar_Reports`) stands in when the bar report page was captured with

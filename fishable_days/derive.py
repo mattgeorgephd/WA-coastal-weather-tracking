@@ -221,16 +221,16 @@ def _bar_record(day):
     report whose observation is from the capture day is taken, in capture
     order. The all-bars page captured at 9 am carries the same observation and
     stands in when the bar report page was captured without one. When no
-    report of the day was posted on time, the first report there is is used,
-    and the table flags it as an old observation. ``(None, None)`` when no
-    capture has an observation on it.
+    capture holds a report from the day, there is no report of record:
+    ``(None, None)``, and the bar report columns stay empty. An older report
+    is never passed off as the day's.
     """
     found = ([(b, "bar") for b in (day.get("bar") or []) if b.get("conditions")]
              + [(b, "allbars") for b in (day.get("allbars") or []) if b.get("conditions")])
     # by capture hour, the bar report page before the all-bars page, then by time
     found.sort(key=lambda x: ((x[0].get("capture_time") or "")[:2], x[1] != "bar", x[0].get("capture_time") or ""))
     on_time = [x for x in found if _posted_on_time(x[0])]
-    return (on_time or found or [(None, None)])[0]
+    return (on_time or [(None, None)])[0]
 
 
 def _bar_pick(day, which):
