@@ -28,23 +28,24 @@ def test_provenance_names_the_file_and_the_pages_own_time():
     row = table.build_table(records(DAY_FILES))[0]
     assert row["provenance"]["D"] == {"source": "forecast", "files": ["20251210_090025 AM_NOAA_Forecast.pdf"],
                                       "captured": ["09:00:25"], "observed": ["issued 205 AM PST Wed Dec 10 2025"]}
-    # the wind and height come from the first bar report, the restriction from both
+    # the wind, the height and the restriction all come from the 9 am bar report
     assert row["provenance"]["K"]["files"] == ["20251210_090016 AM_Quillayute_River_Bar_Report.pdf"]
-    assert row["provenance"]["N"]["files"] == ["20251210_090016 AM_Quillayute_River_Bar_Report.pdf",
-                                               "20251210_110012 AM_Quillayute_River_Bar_Report.pdf"]
-    assert row["provenance"]["N"]["observed"] == ["2025-12-10 07:46", "2025-12-10 09:00"]
+    assert row["provenance"]["N"]["files"] == ["20251210_090016 AM_Quillayute_River_Bar_Report.pdf"]
+    assert row["provenance"]["N"]["observed"] == ["2025-12-10 07:46"]
     assert row["provenance"]["O"]["observed"] == ["2025-12-10 08:30 PST"]
     assert row["provenance"]["T"]["files"] == ["20251210_090031 AM_Bogachiel_River.pdf"]
     # the all-bars page was captured but not needed
     assert [e["used"] for e in row["sources"]["allbars"]] == [False]
-    assert all(e["used"] for e in row["sources"]["bar"])
+    # the 11 am bar report is a backup and was not needed either
+    assert [(e["time"], e["used"]) for e in row["sources"]["bar"]] == [("09:00:16", True), ("11:00:12", False)]
 
 
 def test_provenance_follows_the_default_rules():
     # table.py tells which captures feed a column from the rule's name; this pins the names it relies on
-    assert derive.DEFAULT_RULES["I"] == derive.DEFAULT_RULES["J"] == "first_report"
-    assert derive.DEFAULT_RULES["K"] == "series_first_report" and derive.DEFAULT_RULES["N"] == "restricted_if_any"
-    assert [table._bar_scope(derive.DEFAULT_RULES[c]) for c in "IJKN"] == ["first", "first", "first", "all"]
+    assert derive.DEFAULT_RULES["I"] == derive.DEFAULT_RULES["J"] == derive.DEFAULT_RULES["N"] == "report_of_record"
+    assert derive.DEFAULT_RULES["K"] == "series_report_of_record"
+    assert [table._bar_scope(derive.DEFAULT_RULES[c]) for c in "IJKN"] == ["record"] * 4
+    assert table._bar_scope("first_report") == "first" and table._bar_scope("restricted_if_any") == "all"
     assert table._bar_scope("last_report") == "last" and table._bar_scope("series_max_of_reports") == "all"
     assert set(table.SOURCE_OF_COLUMN) == set(table.COLUMNS)
     assert set(table.COLUMNS) == set(derive.DEFAULT_RULES) - {"L"}
@@ -54,7 +55,8 @@ def test_missing_captures_are_flagged():
     row = table.build_table(records([n for n in DAY_FILES if "Buoy" not in n and "110012" not in n]))[0]
     assert row["values"]["O"] is None and row["values"]["Q"] is None and row["values"]["D"] == 15
     assert "missing capture: no buoy capture" in row["flags"]
-    assert "missing capture: 1 of 2 bar report captures found (09:00)" in row["flags"]
+    # the 9 am bar report was posted on time, so the missing 11 am backup is not a problem
+    assert not [f for f in row["flags"] if "bar report" in f]
 
 
 def test_river_page_still_loading_is_flagged_and_leaves_t_empty():
@@ -106,6 +108,56 @@ def test_old_observation_is_flagged():
     row = table.build_table([stale, buoy])[0]
     assert "old observation: bar report 09:00 shows an observation from 2025-12-10 07:46" in row["flags"]
     assert "old observation: buoy 09:00 shows 2025-12-10 08:30 PST" in row["flags"]
+
+
+def test_old_observation_with_no_backup_capture_says_so():
+    stale = record("20251210_090016 AM_Quillayute_River_Bar_Report.pdf", as_name="20251211_090016 AM_Quillayute_River_Bar_Report.pdf")
+    row = table.build_table([stale])[0]
+    assert "old observation: bar report 09:00 shows an observation from 2025-12-10 07:46" in row["flags"]
+    assert "missing capture: 1 of 2 bar report captures found (09:00)" in row["flags"]
+    assert row["values"]["K"] == 10  # the old report is still shown until a report from the day arrives
+
+
+def test_the_11_am_bar_report_is_only_a_backup():
+    nine = record("20251210_090016 AM_Quillayute_River_Bar_Report.pdf")
+    nine["parsed"] = dict(nine["parsed"], status="No Restrictions", restrictions="No Restrictions",
+                          restriction_recreational=None, restriction_upv=None)
+    eleven = record("20251210_110012 AM_Quillayute_River_Bar_Report.pdf")  # restricted
+    row = table.build_table([nine, eleven])[0]
+    assert row["values"]["N"] == "NO RESTRICTIONS" and row["N_comment"] is None
+    assert row["provenance"]["N"]["files"] == ["20251210_090016 AM_Quillayute_River_Bar_Report.pdf"]
+    assert [e["used"] for e in row["sources"]["bar"]] == [True, False]
+    assert not [f for f in row["flags"] if "bar" in f]
+    # the rule that looks at both reports is still there for whoever wants it
+    assert table.build_table([nine, eleven], rules={"N": "restricted_if_any"})[0]["values"]["N"] == "RESTRICTED"
+
+
+def test_backup_report_is_used_when_the_9_am_report_was_not_posted_on_time():
+    # 11 Dec: at 9 am the page still shows the observation of 10 Dec; by 11 am the day's report is up
+    stale = record("20251210_090016 AM_Quillayute_River_Bar_Report.pdf", as_name="20251211_090016 AM_Quillayute_River_Bar_Report.pdf")
+    late = record("20251210_110012 AM_Quillayute_River_Bar_Report.pdf", as_name="20251211_110012 AM_Quillayute_River_Bar_Report.pdf")
+    late["parsed"] = dict(late["parsed"], obs_date="2025-12-11", obs_time="09:48:00", obs_datetime="2025-12-11T09:48:00",
+                          wind={"hi_kt": 20, "lo_kt": 15, "dir": "NW"}, channel_buoy_hi_ft=12,
+                          channel_buoy_series_hi_ft=None, status="No Restrictions", restrictions="No Restrictions")
+    row = table.build_table([stale, late])[0]
+    assert row["date"] == "2025-12-11"
+    assert (row["values"]["I"], row["values"]["J"], row["values"]["K"], row["values"]["N"]) == (20, "NW", 12, "NO RESTRICTIONS")
+    assert row["provenance"]["K"]["files"] == ["20251211_110012 AM_Quillayute_River_Bar_Report.pdf"]
+    assert [e["used"] for e in row["sources"]["bar"]] == [False, True]
+    assert "fallback: the 09:00 bar report was not posted on time, bar values read from the 11:00 report" in row["flags"]
+    assert "old observation: bar report 09:00 shows an observation from 2025-12-10 07:46" in row["flags"]
+    assert not [f for f in row["flags"] if "bar report captures" in f]
+
+
+def test_the_9_am_all_bars_page_comes_before_the_11_am_backup():
+    empty = record("20251210_090016 AM_Quillayute_River_Bar_Report.pdf")
+    empty["parsed"] = dict(empty["parsed"], conditions=None, status=None, wind={}, heights=[], channel_buoy_hi_ft=None,
+                           obs_date=None, obs_time=None, obs_datetime=None)
+    eleven = record("20251210_110012 AM_Quillayute_River_Bar_Report.pdf")
+    row = table.build_table([empty, record("20251210_090026 AM_Coastal_Bar_Reports.pdf"), eleven])[0]
+    assert row["provenance"]["I"]["source"] == "allbars"
+    assert row["provenance"]["I"]["files"] == ["20251210_090026 AM_Coastal_Bar_Reports.pdf"]
+    assert any(f.startswith("fallback: bar values read from the all-bars page") for f in row["flags"])
 
 
 def test_all_bars_page_stands_in_for_an_empty_bar_report():
@@ -161,7 +213,7 @@ def test_table_csv_holds_automatic_values_and_provenance_only(tmp_path):
     assert (r["date"], r["D"], r["E"], r["I"], r["N"], r["O"], r["S"], r["T"]) == (DAY, "15", "SW", "5", "RESTRICTED", "21.4", "", "YES")
     assert r["N_note"] == DAY_NOTE
     assert r["forecast_file"] == "20251210_090025 AM_NOAA_Forecast.pdf" and r["forecast_captured"] == "09:00:25"
-    assert r["bar_captured"] == "09:00:16 | 11:00:12" and r["bar_page"] == "bar report page"
+    assert r["bar_captured"] == "09:00:16" and r["bar_page"] == "bar report page"
     # nothing a person enters is in the file: no FISHABLE, no landings, no sums
     assert not {"C", "H", "L", "M", "U", "V", "FISHABLE"} & set(r)
 

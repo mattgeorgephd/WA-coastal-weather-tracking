@@ -229,7 +229,7 @@ def test_review_sheet_lists_sources_values_flags_and_aids(book):
     assert line["Auto D\nforecast wind (kt)"] == 15 and line["Auto T\nriver at flood"] == "YES"
     assert line["Forecast file"] == "20251210_090025 AM_NOAA_Forecast.pdf"
     assert line["Forecast captured"] == "09:00:25" and line["Forecast page time (issued)"] == "issued 205 AM PST Wed Dec 10 2025"
-    assert line["Bar report captured"] == "09:00:16\n11:00:12"
+    assert line["Bar report captured"] == "09:00:16"
     # river at flood, so none of the three is met; the row a person filled in meets all three
     assert [line[x] for x in aid_labels] == ["not met", "not met", "not met"]
     person = {labels[i]: c.value for i, c in enumerate(

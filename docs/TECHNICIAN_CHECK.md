@@ -47,11 +47,15 @@ checks in the official table.
    | G | Same period: "Wave detail", the largest height |
    | I, J | Bar report at 9 am, the wind sentence: upper number and direction |
    | K | Bar report at 9 am: main channel and buoy line height, or the "on the series" height when one is given |
-   | N | Both bar reports: the Status column. The restriction text is beside it |
+   | N | Bar report at 9 am: the Status column. The restriction text is beside it |
    | O, P | Buoy page, top block: Wind Speed and Wind Direction |
    | Q | Buoy page, wave summary: Swell Height (SwH) |
    | R | DI station page, top block: Wind Speed |
    | T | River page: the latest observed level against flood stage (37 ft), and any Flood Warning at the top |
+
+   The 11 am bar report is a backup. It is used, and the row says so, only
+   when the 9 am report was not from that day. The "Bar report file" column
+   always names the report the values came from.
 
 5. Copy the values you accept into the official table. If you copy cells
    across, copy only the weather columns (D to G, I to K, N to T). Leave C, H,
@@ -79,12 +83,11 @@ A flag starts with its kind. Several flags on one day are listed one per line.
 
 **missing capture**
 An expected page has no PDF for that day (forecast, bar report, buoy, DI
-station or river), or only one of the two bar reports was found. Until the
-11 am bar report has arrived, "1 of 2 bar report captures found" is normal;
-it clears in the 11:30 copy. The cells
-that page feeds are empty. Look in the Dropbox folder: if the PDF is there
-after all, tell whoever looks after the pipeline; if it is not, fill the
-cells by hand from the live page or leave them empty, as you would have.
+station or river). The cells that page feeds are empty. Look in the Dropbox
+folder: if the PDF is there after all, tell whoever looks after the pipeline;
+if it is not, fill the cells by hand from the live page or leave them empty,
+as you would have. "1 of 2 bar report captures found" appears only when the
+9 am bar report was not from that day and the 11 am backup is not there (yet).
 
 **parse problem**
 Something on a page could not be read, or had to be worked out. The flag
@@ -114,9 +117,12 @@ hours old, or a forecast issued more than 14 hours before the capture. The
 value was read correctly but may not describe that morning.
 
 **fallback**
-The bar report page had no observation on it, so the bar values (I, J, K, N)
-were read from the all-bars page captured the same morning. The file name in
-the row says "(all-bars page)". Check them against that PDF.
+The bar values (I, J, K, N) did not come from the 9 am bar report. Either the
+9 am report was not posted on time (the page still showed an earlier day's
+observation), so the 11 am report was used; or the bar report page had no
+observation on it, so the all-bars page captured the same morning was used.
+The file name in the row says which, with "(all-bars page)" for the second
+case. Check the values against that PDF.
 
 **bar closed**
 The bar report shows a closure rather than a restriction. Column N is

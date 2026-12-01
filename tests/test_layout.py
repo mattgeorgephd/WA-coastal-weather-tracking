@@ -120,7 +120,7 @@ def test_review_sheet_has_no_columns_for_the_checker(tmp_path):
     assert len(lines) == 93
     dec10 = {labels[i]: c.value for i, c in enumerate(lines[9])}
     assert dec10["Table row"] == 24 and dec10["Forecast file"] == "20251210_090025 AM_NOAA_Forecast.pdf"
-    assert dec10["Bar report page time (observed)"] == "2025-12-10 07:46\n2025-12-10 09:00"
+    assert dec10["Bar report page time (observed)"] == "2025-12-10 07:46"
 
 
 def test_nothing_from_the_official_workbook_is_in_the_file(tmp_path):
