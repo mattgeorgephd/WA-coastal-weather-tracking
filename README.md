@@ -66,9 +66,23 @@ for example `.../captures/output/2026-27/Fishable_Days_La_Push.2026.2027.AUTO.xl
 ### When the Action runs
 
 * on every push to `captures` that touches `inbox/`;
-* every day at 19:30 UTC (11:30 am Pacific standard time) as a safety net;
+* on a daily schedule set for 19:30 UTC (11:30 am Pacific standard time), as a
+  safety net that does not keep to that time (see below);
 * by hand from the Actions tab. A manual run can also rebuild one season from
   its stored records, which is the way to apply a change in the rules.
+
+Do not count on the scheduled run for timing. GitHub starts scheduled runs
+late when it is busy and can skip one: "The `schedule` event can be delayed
+during periods of high loads of GitHub Actions workflow runs", and "some
+queued jobs may be dropped"
+([GitHub Docs, the `schedule` event](https://docs.github.com/en/actions/writing-workflows/choosing-when-your-workflow-runs/events-that-trigger-workflows#schedule)).
+In the first two days of the 2026-27 season, the run set for December 1
+started about 20 hours late, and the run set for December 2 had not started
+two hours after its time. Nothing in the flow waits for it. Each capture
+starts a run of its own, and the copies to Dropbox are made by Zapier at 9:30
+and 11:30 am. The scheduled run only matters when a pointer is still waiting
+in `inbox/` after a run that did not finish, and the next capture's run takes
+that pointer in as well.
 
 Only one run works at a time. A run takes in everything that is waiting, so
 nothing is lost when several pointers arrive together. A run is marked as
