@@ -257,6 +257,31 @@ again, move the file back to `inbox/` on the `captures` branch. The capture
 service keeps each PDF for 30 days, so the link works for that long. After
 that, use `ingest --file` with the copy in Dropbox.
 
+## Checking that a day went through
+
+`tools/daily_check.py` reads the `captures` branch through git and says
+whether the day's captures arrived and whether the day's row is complete. It
+changes nothing and works from any clone:
+
+```
+python3 tools/daily_check.py                    # today and yesterday, Pacific time
+python3 tools/daily_check.py --date 2026-12-02  # that day and the day before
+python3 tools/daily_check.py --pdf-dir DIR      # also fetch the day's PDFs and their text
+```
+
+It looks at what is waiting in `inbox/` and what was moved to
+`inbox/failed/`, at the captures that are due (seven at 9 am, the bar report
+at 11 am), at the problems noted in each record, at the empty cells and flags
+of the day's row, and at the same row in the AUTO workbook. It ends with
+`RESULT: OK`, or with `RESULT: LOOK` and a numbered list. `LOOK` means a
+person should look, not that something is broken: a flag on a value that was
+read correctly is listed too. For the day before it lists only what is new
+since 10:00 that morning, plus what is still open.
+
+The check cannot see the Zapier side or Dropbox. It prints the workbook's
+size and Dropbox content hash, so the copy in Dropbox can be compared with
+the file on GitHub.
+
 ## Optional: updating the official workbook in place
 
 The daily flow above never touches the official table. For backfill, or if
@@ -298,7 +323,8 @@ fishable_days/
   formulas.py    works out the table's simple formulas
   __main__.py    command line
 tests/           pytest suite and text fixtures taken from public page captures
-tools/           validate_2025_26.py (rules against a hand-filled season), backfill_demo.py
+tools/           daily_check.py (did the day's captures arrive, is the row complete),
+                 validate_2025_26.py (rules against a hand-filled season), backfill_demo.py
 zapier/          sources of the capture workflows
 docs/            TECHNICIAN_CHECK.md
 .github/workflows/update-table.yml
