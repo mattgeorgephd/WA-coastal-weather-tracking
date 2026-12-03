@@ -431,7 +431,11 @@ where they came from, nothing a person entered.
   wrong, late or still loading, so is the value. Flags point at these days.
 * The bar report is typed by hand at the Coast Guard station, with varying
   wording and the odd typing slip. The reading is best effort, and anything
-  inferred (a missing dash, missing units, a misspelt direction) is flagged.
+  inferred (a missing dash, missing units, a misspelt direction, a wind read
+  from a later sentence) is flagged. A wording the parser has not met can
+  still leave a cell empty. The day is then flagged, as on 3 Dec 2026, when
+  "WIND CHOP" stood ahead of the wind sentence, and the parser has to be
+  taught the new wording.
 * A page that changes its layout may stop being read. The affected cells then
   stay empty and the day is flagged; nothing is guessed.
 * Column S stays empty because the Destruction Island page shows no wind

@@ -74,6 +74,14 @@ def test_light_and_variable_wind_has_no_direction():
     assert row["values"]["N"] == "NO RESTRICTIONS" and row["N_comment"] is None
 
 
+def test_wind_chop_in_the_mouth_does_not_hide_the_wind():
+    # 3 Dec 2026: "IN THE MOUTH 2 TO 4 FEET WITH WIND CHOP. MAIN CHANNEL ... WINDS 10 TO 15 KNOTS OUT OF THE SOUTHEAST."
+    row = table.build_table([record("2026-12-03_090039_Quillayute_River_Bar_Report.pdf")])[0]
+    assert row["date"] == "2026-12-03"
+    assert (row["values"]["I"], row["values"]["J"], row["values"]["K"]) == (15, "SE", 6)
+    assert not [f for f in row["flags"] if f.startswith("parse problem")]
+
+
 def test_capture_at_an_unexpected_hour_is_used_and_flagged():
     row = table.build_table(records(EVENING_FILES))[0]
     assert row["date"] == "2026-11-30"

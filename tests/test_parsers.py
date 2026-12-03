@@ -175,3 +175,95 @@ def test_bar_report_page_of_1_dec_2026():
     assert (p["wind"]["hi_kt"], p["wind"]["dir"]) == (15, "NW")
     assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"]) == (8, 14)
     assert p["problems"] == ["series height read from unusual wording, check it: '10 TO 14 FEET STEEP ON THE SERIES'"]
+
+
+# ---------------------------------------------------- bar report: the wind sentence
+
+NINE_AM_3_DEC_2026 = ("IN THE MOUTH 2 TO 4 FEET WITH WIND CHOP. MAIN CHANNEL AND BOUY LINE 4 TO 6 FEET WITH "
+                      "OCCASIONAL 8 FOOT STEEP. WINDS 10 TO 15 KNOTS OUT OF THE SOUTHEAST. VISIBILITY IS 5 "
+                      "NAUTICAL MILES. RESTRICTIONS 16 RECREATIONAL / 0 UNINSPECTED PASANGER VESSELS")
+ELEVEN_AM_3_DEC_2026 = ("IN THE MOUTH 2 TO 4 FEET WIND CHOOP. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET OCCASIONAL "
+                        "STEEP. WINDS ARE 10 TO 15 KNOTS FROM THE SOUTHEAST. VISIBILITY IS 5 NAUTICAL MILES. "
+                        "RESTRICTIONS NONE.")
+
+
+def wind(text):
+    problems = []
+    w = parsers._parse_bar_wind(text, problems)
+    return (w["lo_kt"], w["hi_kt"], w["dir"], w["category"]), problems
+
+
+def mouth(text):
+    return [h["hi_ft"] for h in parsers._parse_bar_heights(text) if h["where"] == "mouth"]
+
+
+def test_wind_chop_in_the_mouth_sentence_is_not_the_wind():
+    # both reports of 3 Dec 2026: the first WIND describes the sea, and MAIN CHANNEL follows it,
+    # so the wind sentence further on used to be left unread
+    for text in (NINE_AM_3_DEC_2026, ELEVEN_AM_3_DEC_2026):
+        assert wind(text) == ((10, 15, "SE", None), [])
+        assert mouth(text) == [4]
+    assert heights(NINE_AM_3_DEC_2026) == ((6, None, 8), [])
+    assert heights(ELEVEN_AM_3_DEC_2026) == ((6, None, None), [])
+
+
+def test_wind_chop_at_the_end_of_the_heights():
+    # the wording of 11 Jan 2026
+    text = ("IN THE MOUTH IS 2 TO 4 FEET. MAIN CHANNEL AND BUOY LINE IS 6 TO 8 FEET WITH OCCASIONAL 10 FOOT "
+            "WIND CHOP. WINDS ARE 25 TO 30 KNOTS FROM THE SOUTHWEST. VISIBILITY IS 5 NAUTICAL MILES.")
+    assert wind(text) == ((25, 30, "SW", None), [])
+    assert heights(text) == ((8, None, 10), [])
+
+
+def test_other_words_for_a_sea_raised_by_the_wind():
+    for sea in ("WIND WAVES", "WIND WAVE", "WIND SWELL", "WIND-DRIVEN SWELL", "WIND DRIVEN CHOP", "WIND BLOWN SEAS",
+                "WIND GENERATED WAVES", "WIND CHOPPY", "WINDS CHOP"):
+        text = "IN THE MOUTH 2 TO 4 FEET WITH %s. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. WINDS 20 KT FROM THE WEST." % sea
+        assert wind(text) == ((20, 20, "W", None), []), sea
+        assert heights(text) == ((6, None, None), []) and mouth(text) == [4], sea
+
+
+def test_heights_written_after_the_sea_words_are_read():
+    text = "IN THE MOUTH WIND CHOP 1 TO 2 FEET. MAIN CHANNEL AND BUOY LINE WIND WAVES 4 TO 6 FEET. WINDS 10 KNOTS FROM THE WEST."
+    assert wind(text) == ((10, 10, "W", None), [])
+    assert heights(text) == ((6, None, None), []) and mouth(text) == [2]
+
+
+def test_the_wind_sentence_is_found_after_a_word_that_is_not_known_and_noted():
+    text = "IN THE MOUTH 2 TO 4 FEET WITH A WIND SLOP. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. WINDS ARE LIGHT AND VARIABLE."
+    assert wind(text) == ((None, None, None, "LIGHT/VARIABLE"),
+                          ["wind read from a later sentence, check it: 'WIND SLOP' gave no speed"])
+    text = "IN THE MOUTH 2 TO 4 FEET WIND CHPO. MAIN CHANNEL 4 TO 6 FEET. BUOY LINE 6 TO 8 FEET. WINDS 15-20 KTS OUT OF THE SOUTH."
+    assert wind(text) == ((15, 20, "S", None), ["wind read from a later sentence, check it: 'WIND CHPO' gave no speed"])
+    assert heights(text) == ((8, None, None), []) and mouth(text) == [4]
+    # where no location name stands between the two, they are one sentence to the parser: no note
+    assert wind("MAIN CHANNEL 4 TO 6 FEET WITH A WIND SLOP. WINDS 15-20 KTS OUT OF THE SOUTH.") == ((15, 20, "S", None), [])
+
+
+def test_a_height_is_not_read_as_a_wind_speed():
+    # a range without units is a wind speed only where it is not a height in feet
+    assert wind("WINDS 10-15 FROM THE SOUTH. VISIBILITY 5 NAUTICAL MILES") == ((10, 15, "S", None), [])
+    assert wind("WINDS 10 TO 15. VISIBILITY 5 NAUTICAL MILES") == ((10, 15, None, None), [])
+    assert wind("IN THE MOUTH WIND SLOP 2 TO 4 FEET. MAIN CHANNEL 4 TO 6 FEET. VISIBILITY 5 NAUTICAL MILES") == \
+        ((None, None, None, None), [])
+    assert wind("WINDS LIGHT. SEAS 12 TO 14 FEET. VISIBILITY 5 NAUTICAL MILES") == ((None, None, None, "LIGHT/VARIABLE"), [])
+
+
+def test_a_report_without_a_wind_sentence_says_so():
+    for text in ("IN THE MOUTH 2 TO 4 FEET WITH WIND CHOP. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. VISIBILITY IS 5 NAUTICAL MILES.",
+                 "IN THE MOUTH 2 TO 4 FEET. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. WINDS OUT OF THE SOUTH. VISIBILITY IS 5 NAUTICAL MILES."):
+        out = parsers._read_bar_block("12/3/2026 7:41:04 Restricted " + text, parsers._bar_result("Quillayute River Bar"))
+        assert out["channel_buoy_hi_ft"] == 6 and out["problems"] == ["wind not parsed"], text
+
+
+def test_bar_report_page_of_3_dec_2026():
+    p = parse("2026-12-03_090039_Quillayute_River_Bar_Report.pdf", "bar")
+    assert p["status"] == "Restricted"
+    assert p["restrictions"] == "Recreational:16 / Uninspected Passenger Vessels:0"
+    assert p["obs_datetime"] == "2026-12-03T07:41:04"
+    assert p["conditions"] == NINE_AM_3_DEC_2026
+    assert (p["wind"]["lo_kt"], p["wind"]["hi_kt"], p["wind"]["dir"]) == (10, 15, "SE")
+    assert p["wind"]["text"] == "WINDS 10 TO 15 KNOTS OUT OF THE SOUTHEAST"
+    assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (6, None, 8)
+    assert p["mouth_hi_ft"] == 4
+    assert p["problems"] == []
