@@ -35,19 +35,19 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out the code (main)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: main
           path: code
 
       - name: Check out the data (captures)
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: captures
           path: store
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 

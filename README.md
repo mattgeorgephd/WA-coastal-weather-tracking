@@ -1,5 +1,7 @@
 # WA coastal weather tracking: fishable days, La Push
 
+[![Tests](https://github.com/mattgeorgephd/WA-coastal-weather-tracking/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/mattgeorgephd/WA-coastal-weather-tracking/actions/workflows/tests.yml)
+
 Each winter day a fisheries technician fills in a table of weather and bar
 conditions for La Push ("Fishable Days, La Push") from screenshots of public
 NOAA and Coast Guard web pages. This repository reads the same screenshots
@@ -58,11 +60,12 @@ two values that the workflows on Zapier hold: the Dropbox root ID
 
 ### The two branches
 
-`main` holds the code, the tests, the documents and the workflow file.
+`main` holds the code, the tests, the documents and the workflow files.
 Everything written by machines (the pointer files, `data/` and `output/`)
 lives on the branch `captures`, so the history of `main` stays readable. The
-workflow file is the same on both branches; a push to `captures` starts the
-copy that is on `captures`.
+file of the Action, `update-table.yml`, is the same on both branches; a push
+to `captures` starts the copy that is on `captures`. The file that runs the
+tests, `tests.yml`, is on `main` only.
 
 The latest AUTO workbook can be downloaded from
 
@@ -266,6 +269,21 @@ again, move the file back to `inbox/` on the `captures` branch. The capture
 service keeps each PDF for 30 days, so the link works for that long. After
 that, use `ingest --file` with the copy in Dropbox.
 
+### Tests on GitHub
+
+`.github/workflows/tests.yml` runs the same tests on GitHub when code is
+pushed to `main` or to a working branch (`claude/...`), on pull requests, and
+by hand from the Actions tab. Each run uses three versions of Python: 3.10
+(the oldest named above), 3.12 (the one the Action uses) and 3.13. A run
+fails when a test fails, and also when a test is skipped, because everything
+the tests need is installed there.
+
+The run reports and nothing more. The Action reads the next captures with
+whatever is on `main`, whether the tests passed or not, so look at the result
+after a push to `main`. The badge at the top of this page shows the latest
+result on `main`. GitHub emails the account that pushed when a run fails, if
+that account has notifications for failed Actions runs turned on.
+
 ## Checking that a day went through
 
 Two checks watch the daily flow. Neither changes anything.
@@ -409,7 +427,9 @@ zapier/
                  Dropbox, the morning alert
   tests/         test of the morning alert (Node)
 docs/            TECHNICIAN_CHECK.md
-.github/workflows/update-table.yml
+.github/workflows/
+  update-table.yml   the Action that fills the table (the same file is on `captures`)
+  tests.yml          runs the tests on GitHub
 ```
 
 On the `captures` branch:
