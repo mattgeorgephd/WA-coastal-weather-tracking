@@ -280,9 +280,11 @@ the tests need is installed there.
 
 The run reports and nothing more. The Action reads the next captures with
 whatever is on `main`, whether the tests passed or not, so look at the result
-after a push to `main`. The badge at the top of this page shows the latest
-result on `main`. GitHub emails the account that pushed when a run fails, if
-that account has notifications for failed Actions runs turned on.
+after a push to `main`. To see the result before `main` changes, push the
+commit to a working branch first and wait for its run. The badge at the top
+of this page shows the latest result on `main`. GitHub emails the account
+that pushed when a run fails, if that account has notifications for failed
+Actions runs turned on.
 
 ## Checking that a day went through
 
