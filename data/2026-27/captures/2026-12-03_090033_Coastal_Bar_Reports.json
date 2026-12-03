@@ -18,7 +18,7 @@
   "channel_buoy_occasional_hi_ft": 8,
   "channel_buoy_series_hi_ft": null,
   "conditions": "IN THE MOUTH 2 TO 4 FEET WITH WIND CHOP. MAIN CHANNEL AND BOUY LINE 4 TO 6 FEET WITH OCCASIONAL 8 FOOT STEEP. WINDS 10 TO 15 KNOTS OUT OF THE SOUTHEAST. VISIBILITY IS 5 NAUTICAL MILES. RESTRICTIONS 16 RECREATIONAL / 0 UNINSPECTED PASANGER VESSELS",
-  "heights": [{"hi_ft":4,"less_than":false,"lo_ft":2,"occasional_hi_ft":null,"series_hi_ft":null,"text":"IN THE MOUTH 2 TO 4 FEET WITH","units_missing":false,"where":"mouth"},{"hi_ft":6,"less_than":false,"lo_ft":4,"occasional_hi_ft":8,"series_hi_ft":null,"text":"MAIN CHANNEL AND BOUY LINE 4 TO 6 FEET WITH OCCASIONAL 8 FOOT STEEP","units_missing":false,"where":"main_channel_and_buoy_line"}],
+  "heights": [{"hi_ft":4,"less_than":false,"lo_ft":2,"occasional_hi_ft":null,"series_hi_ft":null,"text":"IN THE MOUTH 2 TO 4 FEET WITH WIND CHOP","units_missing":false,"where":"mouth"},{"hi_ft":6,"less_than":false,"lo_ft":4,"occasional_hi_ft":8,"series_hi_ft":null,"text":"MAIN CHANNEL AND BOUY LINE 4 TO 6 FEET WITH OCCASIONAL 8 FOOT STEEP","units_missing":false,"where":"main_channel_and_buoy_line"}],
   "mouth_hi_ft": 4,
   "obs_date": "2026-12-03",
   "obs_datetime": "2026-12-03T07:41:04",
@@ -30,6 +30,6 @@
   "restrictions": "Recreational:16 / Uninspected Passenger Vessels:0",
   "source": "bar_report",
   "status": "Restricted",
-  "wind": {"category":null,"dir":null,"dir_raw":null,"gust_kt":null,"hi_kt":null,"lo_kt":null,"reconstructed":false,"text":"WIND CHOP"}
+  "wind": {"category":null,"dir":"SE","dir_raw":"SOUTHEAST","gust_kt":null,"hi_kt":15,"lo_kt":10,"reconstructed":false,"text":"WINDS 10 TO 15 KNOTS OUT OF THE SOUTHEAST"}
  }
 }
