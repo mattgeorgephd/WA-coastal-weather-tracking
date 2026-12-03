@@ -44,8 +44,17 @@ Column H stays the table's own formula, F + G.
    first, so a missing file is never copied over a good one. Both run the
    same source, `zapier/workflows/fishable-days-auto-table-to-dropbox.ts`;
    the 11:30 one only has another name and trigger time.
+6. **Watch.** One more Zapier workflow looks at the `captures` branch at
+   9:15 am and sends an email when the day's row or one of the seven 9 am
+   captures is missing. See
+   [Checking that a day went through](#checking-that-a-day-went-through).
 
 A season runs from July to June and is written `2026-27`.
+
+This repository is public, so the copies in `zapier/workflows/` leave out
+two values that the workflows on Zapier hold: the Dropbox root ID
+(`YOUR_DROPBOX_ROOT_ID`) and the address the alert writes to
+(`YOUR_EMAIL_ADDRESS`).
 
 ### The two branches
 
@@ -259,6 +268,76 @@ that, use `ingest --file` with the copy in Dropbox.
 
 ## Checking that a day went through
 
+Two checks watch the daily flow. Neither changes anything.
+
+### The morning alert
+
+The Zapier workflow `fishable-days-morning-alert` starts at 9:15 am Pacific
+time every day. By then the 9 am captures have normally been read: on the
+first two days of the 2026-27 season the last of them was read by 9:06 am.
+The workflow reads the list of files on the `captures` branch and the
+season's `table_auto.csv` through the GitHub API. The morning has gone
+through when the table has a row for the day and each of the seven 9 am
+captures has a record. Then it sends nothing.
+
+Otherwise it looks again ten minutes later. If something is still missing, it
+sends one email, at about 9:25 am, before the first copy to Dropbox. The
+email says for each of the seven captures how far it got, and where to look:
+
+| In the email | What it means |
+|---|---|
+| read | its record is in `data/<season>/captures/` |
+| reached GitHub, not read yet | its pointer is still waiting in `inbox/` |
+| reached GitHub, could not be read | its pointer was moved to `inbox/failed/` |
+| nothing reached GitHub | the capture workflow did not hand it over |
+
+If GitHub cannot be read (three tries, 30 seconds apart, at each look), the
+email says that instead of reporting a missing morning.
+
+What the alert does not cover:
+
+* **The values.** A row with empty cells or flags still counts as a row. The
+  `Review` sheet and `tools/daily_check.py` show those.
+* **The 11 am bar report and the copies in Dropbox.** It looks only at the
+  9 am run, and only on GitHub.
+* **Zapier itself.** The alert runs on the same Zapier account as the
+  captures. If Zapier is down, or the account is paused or out of tasks, the
+  captures stop and so does the alert. An empty inbox is therefore not proof
+  of a good morning.
+* **A late recovery.** One email is sent per morning. Nothing follows when
+  the captures arrive later; the 11:30 am copy then has their values.
+
+The email comes from an address at `zapiermail.com` under the name "Fishable
+days alert". Add that sender to your contacts, or the first alert may be
+filed as spam. Email by Zapier sends "up to 5 emails per day on Free or Trial
+Zapier plans, or up to 10 emails per hour on paid Zapier plans" (the action's
+own description), so keep test emails few.
+
+**Switch the alert off when the captures are stopped** at the end of the
+season. Left on, it sends an email every morning.
+
+The source is `zapier/workflows/fishable-days-morning-alert.ts`. Its test
+needs Node 22.18 or newer and no packages:
+
+```
+node zapier/tests/test_morning_alert.mjs
+```
+
+The test runs the source against a stand-in for GitHub and for the email
+step. Like Zapier's engine, it refuses the clock, timers and the network
+outside a step. `python3 -m pytest` runs it too where that Node is installed.
+
+To check the copy on Zapier without sending anything, run the workflow there
+with the input `{"self_test": true}`. It writes each kind of alert for a
+made-up morning and returns a checksum of every email.
+`node zapier/tests/test_morning_alert.mjs --self-test` prints the same list
+from the source here; the two lists must be equal. To get a real test email,
+run the workflow with
+`{"id": "2026-11-30T09:15:07-08:00", "test": true, "wait_seconds": 5}`.
+No capture exists for that day, so an email marked as a test arrives.
+
+### The check from a clone
+
 `tools/daily_check.py` reads the `captures` branch through git and says
 whether the day's captures arrived and whether the day's row is complete. It
 changes nothing and works from any clone:
@@ -325,7 +404,10 @@ fishable_days/
 tests/           pytest suite and text fixtures taken from public page captures
 tools/           daily_check.py (did the day's captures arrive, is the row complete),
                  validate_2025_26.py (rules against a hand-filled season), backfill_demo.py
-zapier/          sources of the capture workflows
+zapier/
+  workflows/     sources of the Zapier workflows: the eight captures, the copy to
+                 Dropbox, the morning alert
+  tests/         test of the morning alert (Node)
 docs/            TECHNICIAN_CHECK.md
 .github/workflows/update-table.yml
 ```
@@ -364,6 +446,11 @@ where they came from, nothing a person entered.
   plain arithmetic). Excel and LibreOffice recalculate on opening in any case.
 * The AUTO workbook is rewritten on every run, about eight times a day in
   season, which adds roughly 40 KB to the history of `captures` each time.
+* The copies to Dropbox download the workbook from
+  `raw.githubusercontent.com`, which lets a file be reused for five minutes
+  (`cache-control: max-age=300`). If the workbook changes in the five minutes
+  before a copy, and someone downloaded it in that time, the copy can be the
+  older file. The next copy carries the change.
 * In the optional in-place path the workbook is saved with openpyxl, which
   drops parts it does not know: the printer settings and the separate
   sensitivity-label part (the label kept in the document properties stays).
