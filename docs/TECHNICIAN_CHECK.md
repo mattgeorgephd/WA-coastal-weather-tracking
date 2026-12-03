@@ -98,6 +98,13 @@ wrote something like "10 TO 14 FEET STEEP ON THE SERIES"). The value may still b
 that page feeds. "The page had no observation on it" means the Coast Guard
 block of the bar report page was empty when it was captured.
 
+"Wind read from a later sentence" means the report used the word WIND twice
+and the first one gave no speed, so columns I and J come from the second.
+Words for a sea raised by the wind ("WIND CHOP", "WIND WAVES", "WIND SWELL")
+are known and raise no flag. Any other wording does: check I and J against
+the PDF. "Wind not parsed" means no wind speed could be read anywhere in the
+report: I and J are empty, fill them from the PDF.
+
 **page still loading**
 The river page was captured before its numbers appeared. Column T is left
 empty for that day. Look up the level on the live page or in a later capture.

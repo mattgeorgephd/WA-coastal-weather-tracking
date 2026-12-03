@@ -381,13 +381,19 @@ _HEIGHT_TAG = re.compile(
     r"(?:ON|IN|DURING|FOR)?\s*(?:THE\s+)?(?P<kind>SERIES|SETS?|LULLS?)\b")
 _LOC = re.compile(r"(IN THE MOUTH|AT THE MOUTH|THE MOUTH|MAIN CHANNEL(?:,)? (?:AND|&)(?: THE)? B(?:UO|OU)Y ?LINE|"
                   r"MAIN CHANNEL|B(?:UO|OU)Y ?LINE)")
-_WIND_START = re.compile(r"\bWIN+D[A-Z]{0,2}\b")
-_SEAS_STOP = re.compile(r"\bWIN+D[A-Z]{0,2}\b|\bVIS[A-Z]*\b|RESTRICT|RESTRICIT|\bBAR IS\b|\bBAR CLOS|DETERIORAT")
+_WIND_ANY = re.compile(r"\bWIN+D[A-Z]{0,2}\b")
+# "WIND CHOP", "WIND WAVES", "WIND DRIVEN SWELL" describe the sea, not the wind. Such a WIND
+# does not start the wind sentence and does not end the heights of a location. CHOP is also
+# read with a letter doubled ("WIND CHOOP", 3 Dec 2026).
+_WIND_WORD = _WIND_ANY.pattern + r"(?![\s-]+(?:CHO+P+[A-Z]*|WAVES?|SWELLS?|SEAS?|DRIVEN|BLOWN|GENERATED)\b)"
+_WIND_START = re.compile(_WIND_WORD)
+_SEAS_STOP = re.compile(_WIND_WORD + r"|\bVIS[A-Z]*\b|RESTRICT|RESTRICIT|\bBAR IS\b|\bBAR CLOS|DETERIORAT")
 _WIND_STOP = re.compile(r"\bVIS[A-Z]*\b|RESTRICT|RESTRICIT|\bBAR IS\b|\bBAR CLOS|IN THE MOUTH|MAIN CHANNEL|B(?:UO|OU)Y ?LINE")
 _KT = r"(?:KNOTS?|KTS?\b)"
 _WIND_RANGE = re.compile(r"(?P<a>" + _N + r")\s*-?\s*(?:TO|-|–)\s*-?\s*(?P<b>" + _N + r")\s*-?\s*" + _KT)
 _WIND_SINGLE = re.compile(r"(?P<a>" + _N + r")\s*-?\s*" + _KT)
-_WIND_BARE_RANGE = re.compile(r"(?P<a>\d+)\s*(?:TO|-|–)\s*(?P<b>\d+)")
+# a range without units, "WINDS 10-15 FROM THE SOUTH". A range in feet is a height, not a wind.
+_WIND_BARE_RANGE = re.compile(r"(?P<a>\d+)\s*(?:TO|-|–)\s*(?P<b>\d+)(?!\d)(?!\s*-?\s*" + _FT + r")")
 _WIND_GUST = re.compile(r"GUST(?:S|ING)?(?: UP)?(?: TO| OF| AT)?\s*(" + _N + r")\s*(?:" + _KT + r")?"
                         r"|(" + _N + r")\s*-?\s*" + _KT + r"\s*(?:OF\s+)?GUSTS?")
 _WIND_DIR = re.compile(r"(?<![A-Z'])(" + _DIR_WORD + r")(?![A-Z'])")
@@ -439,11 +445,41 @@ def _unglue(value):
 
 
 def _parse_bar_wind(cond, problems):
-    w = {"text": None, "category": None, "lo_kt": None, "hi_kt": None, "gust_kt": None,
-         "dir": None, "dir_raw": None, "reconstructed": False}
-    m = _WIND_START.search(cond)
-    if not m:
-        return w
+    """The wind of a report: speed or "calm"/"light and variable", direction, gusts.
+
+    A report can hold the word WIND more than once, and the first one is not always the wind
+    sentence ("IN THE MOUTH 2 TO 4 FEET WITH A WIND SLOP. MAIN CHANNEL ... WINDS ARE 10 TO 15
+    KNOTS"). The first WIND whose words give a speed, or say calm or light, is the wind sentence.
+    When that is not the first WIND of the report, ``problems`` says so, for a person to check.
+    If none gives a speed, the first one is kept as it is, and the caller reports that the wind
+    was not read. A WIND that ``_WIND_START`` knows as a word about the sea ("WIND CHOP") is not
+    looked at here at all.
+    """
+    first = None
+    for m in _WIND_START.finditer(cond):
+        notes = []
+        w = _read_wind_clause(cond, m, notes)
+        if w["hi_kt"] is not None or w["category"] is not None:
+            problems.extend(notes)
+            if first is not None:
+                problems.append("wind read from a later sentence, check it: '%s' gave no speed" % first[0]["text"])
+            return w
+        if first is None:
+            first = (w, notes)
+    if first is None:
+        return _no_wind()
+    problems.extend(first[1])
+    return first[0]
+
+
+def _no_wind():
+    return {"text": None, "category": None, "lo_kt": None, "hi_kt": None, "gust_kt": None,
+            "dir": None, "dir_raw": None, "reconstructed": False}
+
+
+def _read_wind_clause(cond, m, problems):
+    """Read the words from the WIND at match ``m`` up to the next subject of the report."""
+    w = _no_wind()
     rest = cond[m.start():]
     stop = _WIND_STOP.search(rest, len(m.group(0)))
     clause = rest[:stop.start()] if stop else rest
@@ -686,7 +722,7 @@ def parse_bar_report(text, bar="Quillayute River Bar"):
         out["bar"] = name.group(1).strip()
     blk = m.group(1)
     furniture = re.search(r"Sorry[.,] ?Image|Follow us on|SORRY, NO RECENT", blk)
-    if furniture and (_LOC.search(blk[:furniture.start()].upper()) or _WIND_START.search(blk[:furniture.start()].upper())):
+    if furniture and (_LOC.search(blk[:furniture.start()].upper()) or _WIND_ANY.search(blk[:furniture.start()].upper())):
         blk = blk[:furniture.start()]
     else:  # an empty observation block: only page furniture and the column labels are left
         blk = re.sub(r"Sorry[.,] ?Image ?(?:Unavailable)?|Follow us on(?: X| Facebook| YouTube)?|Unavailable|Facebook|PQR RSS Feed|SORRY, NO RECENT.*$", " ", blk)
