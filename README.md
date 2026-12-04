@@ -297,9 +297,18 @@ GitHub enforces this when `main` is a protected branch that requires the
 check `All tests`
 ([GitHub Docs, about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)).
 It then refuses a push to `main` of a commit whose tests have not run or
-have failed, and it refuses force pushes to `main` and deleting it. The rule
-is a setting of the repository, not a file in it, so this page cannot show
-whether it is on. The owner of the repository switches it on like this
+have failed, and it refuses force pushes to `main` and deleting it. A
+refused push of a commit whose tests have not run ends like this:
+
+```
+remote: error: GH006: Protected branch update failed for refs/heads/main.
+remote: - Required status check "All tests" is expected.
+ ! [remote rejected] HEAD -> main (protected branch hook declined)
+```
+
+The rule is a setting of the repository, not a file in it, so this page
+cannot show whether it is on. The owner switched it on on 3 December 2026,
+like this
 ([GitHub Docs, managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)):
 
 1. On the repository's page click "Settings", then "Branches" (in the
