@@ -360,6 +360,9 @@ commit whose own run had been cancelled. So:
   minutes 42 seconds after the push. Until the run has finished, `main`
   answers "is expected".
 
+A pull request into `main` was first tried on the evening of 3 December
+2026 (pull request 1 of this repository).
+
 ## Checking that a day went through
 
 Two checks watch the daily flow. Neither changes anything.
