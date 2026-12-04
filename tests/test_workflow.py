@@ -117,7 +117,7 @@ def test_actions_and_their_versions():
 
 def test_the_tests_workflow_is_started_by_every_push_of_code():
     t = suite_text()
-    assert re.search(r"^on:\s*\n\s+push:\s*\n\s+branches-ignore: \[captures\]\s*\n\s+pull_request:\s*\n\s+workflow_dispatch:\s*\n\s+inputs:\s*$", t, re.M)
+    assert re.search(r"^on:\s*\n\s+push:\s*\n\s+branches-ignore: \[captures\]\s*\n\s+pull_request:\s*\n\s+workflow_dispatch:\s*\n\s*\npermissions:", t, re.M)
     assert "pull_request_target" not in t and "workflow_run" not in t and "schedule:" not in t
     # A commit that a filter keeps the workflow from running on never gets its check, and "main"
     # would refuse it for good. So: every branch that holds code, and no filter by path.
@@ -131,7 +131,7 @@ def test_the_tests_workflow_can_change_nothing():
     assert "persist-credentials: false" in t
     assert "secrets." not in t and "git push" not in t and "git commit" not in t
     blocks = run_blocks(t)
-    assert len(blocks) == 4
+    assert len(blocks) == 3
     for block in blocks:
         assert "${{" not in block, "values reach the scripts through env, never by text substitution"
 
@@ -185,9 +185,13 @@ def test_the_summing_up_job_passes_only_when_every_test_job_passed():
         assert ("::error::" in done.stdout) == (status == 1)
 
 
-def test_failing_on_purpose_needs_a_run_started_by_hand():
+def test_a_run_started_by_hand_cannot_cancel_the_run_of_a_push():
+    # For the rule on "main" GitHub looks at the run that the push itself started (trials of
+    # 3 Dec 2026, README). On that day a run started by hand cancelled the run of a push that
+    # shared its group, and "main" refused the commit as failing. Hence the event in the group.
     t = suite_text()
-    assert re.search(r"^\s+fail_on_purpose:\s*\n\s+description: \"[^\"\n]+\"\s*\n\s+type: boolean\s*\n\s+default: false\s*$", t, re.M)
-    assert re.search(r"- name: Fail on purpose[^\n]*\n\s+if: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.fail_on_purpose \}\}\s*\n"
-                     r"\s+run: \|\s*\n\s+echo \"::error::[^\n]*\"\s*\n\s+exit 1\s*$", t, re.M)
-    assert t.count("fail_on_purpose") == 2  # the input, and the one step that reads it
+    assert re.search(r"^concurrency:\s*\n\s+group: tests-\$\{\{ github\.event_name \}\}-\$\{\{ github\.ref \}\}\s*\n\s+cancel-in-progress: true\s*$", t, re.M)
+    assert t.count("concurrency:") == 1
+    # nothing in the file makes a job depend on how the run was started
+    assert "inputs" not in t and t.count("github.event_name") == 1
+    assert t.count("if:") == 1  # always(), on the job that sums up

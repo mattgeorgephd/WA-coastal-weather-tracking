@@ -6,7 +6,8 @@ name: Tests
 # file has passed for that same commit, because the table workflow
 # (update-table.yml) reads the daily captures with the code on "main". GitHub
 # enforces this when "main" is a protected branch that requires that check
-# (README, "Changing the code on main").
+# (README, "Changing the code on main"). For the rule, GitHub looks at the run
+# that the push itself started. A run started by hand is for information only.
 #
 # The "captures" branch holds data and no code, and this file is not on it.
 
@@ -15,18 +16,16 @@ on:
     branches-ignore: [captures]
   pull_request:
   workflow_dispatch:
-    inputs:
-      fail_on_purpose:
-        description: "Fail on purpose, to see main refuse a commit whose tests failed"
-        type: boolean
-        default: false
 
 permissions:
   contents: read
 
-# A newer push to the same branch replaces a run that is still going.
+# A newer push to the same branch replaces a run that is still going. A run
+# started by hand is in a group of its own, so that it never cancels the run
+# of a push: a cancelled run counts as failed, and a protected "main" refuses
+# the commit until that same run has been started again and has passed.
 concurrency:
-  group: tests-${{ github.ref }}
+  group: tests-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,12 +41,6 @@ jobs:
         # These may change freely: the rule for "main" asks for "All tests".
         python: ['3.10', '3.12', '3.13']
     steps:
-      - name: Fail on purpose (only in a run started by hand that asks for it)
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.fail_on_purpose }}
-        run: |
-          echo "::error::This run was asked to fail, to try out the rule on main. Nothing is wrong with the code."
-          exit 1
-
       - name: Check out the code
         uses: actions/checkout@v7
         with:

@@ -306,6 +306,9 @@ remote: - Required status check "All tests" is expected.
  ! [remote rejected] HEAD -> main (protected branch hook declined)
 ```
 
+After a run that failed or was cancelled, the second line ends with "is
+failing".
+
 The rule is a setting of the repository, not a file in it, so this page
 cannot show whether it is on. The owner switched it on on 3 December 2026,
 like this
@@ -337,15 +340,25 @@ rule off, and should switch it on again afterwards.
 
 What the rule did in trials on 3 December 2026, the day it was switched on:
 
-* A commit whose tests had not run was refused, with the answer above.
-* A commit whose tests were still running was refused with the same answer.
-* A commit whose tests had passed was accepted, although a second run of the
-  same commit, made to fail on purpose, had ended 15 seconds earlier. So a
-  pass is not taken back by a later failed run of the same commit. An
-  earlier version of this page said the opposite.
+| The commit's test runs | Answer of `main` |
+|---|---|
+| none: the commit had not been pushed anywhere | refused, "is expected" |
+| the run started by the push was still going | refused, "is expected" |
+| the run started by the push had been cancelled | refused, "is failing" |
+| that same run, started again, had passed | accepted |
 
-For these trials a run of the Tests workflow started by hand can be told to
-fail ("Fail on purpose").
+Only the run that the push itself started counted. Runs started by hand
+from the Actions tab were not looked at: one that failed did not hold back a
+commit whose own run had passed, and one that passed did not release the
+commit whose own run had been cancelled. So:
+
+* When a run fails for a reason outside the code (it was cancelled, or
+  GitHub's machine broke), start that same run again: "Re-run all jobs" on
+  the run's page, or `gh run rerun` with the run's number. A new run started
+  by hand does not help.
+* GitHub does not always start the run at once. In one trial it started 2
+  minutes 42 seconds after the push. Until the run has finished, `main`
+  answers "is expected".
 
 ## Checking that a day went through
 
