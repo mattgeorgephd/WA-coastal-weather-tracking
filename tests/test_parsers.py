@@ -267,3 +267,62 @@ def test_bar_report_page_of_3_dec_2026():
     assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (6, None, 8)
     assert p["mouth_hi_ft"] == 4
     assert p["problems"] == []
+
+
+# ------------------------------------- bar report: a speed in knots without the word WIND
+
+NINE_AM_4_DEC_2026 = ("IN THE MOUTH 2 TO 4 FEET. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET, 8 TO 10 FEET ON THE SERIES.5 TO 10 "
+                      "KNOTS EAST. VISIBILITY 6 NAUTICAL MILES. RESTRICTIONS 26 RECREATIONAL / 26 UNINSPECTED PASSENGER "
+                      "VESSEL.")
+NO_WORD = "wind read from a speed in knots without the word WIND, check it: '%s'"
+
+
+def test_a_speed_in_knots_without_the_word_wind_is_read_and_noted():
+    # the report of 4 Dec 2026 never says WIND; until then every report had
+    assert wind(NINE_AM_4_DEC_2026) == ((5, 10, "E", None), [NO_WORD % "5 TO 10 KNOTS EAST"])
+    assert heights(NINE_AM_4_DEC_2026) == ((6, 10, None), []) and mouth(NINE_AM_4_DEC_2026) == [4]
+    text = "MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. 20 KTS NW GUSTING 30. VISIBILITY 6 NAUTICAL MILES."
+    problems = []
+    w = parsers._parse_bar_wind(text, problems)
+    assert (w["lo_kt"], w["hi_kt"], w["dir"], w["gust_kt"]) == (20, 20, "NW", 30)
+    assert problems == [NO_WORD % "20 KTS NW GUSTING 30"]
+
+
+def test_without_the_word_wind_the_direction_may_stand_before_the_speed():
+    text = ("IN THE MOUTH 1-3 FEET, MAIN CHANNEL AND BUOY LINE 6-8 FEET ON THE LULL AND 8-10 FEET ON THE SERIES, "
+            "OUT OF THE SOUTH AT 10-15 KNOTS, VISIBILITY OF 2 NAUTICAL MILES.")
+    assert wind(text) == ((10, 15, "S", None), [NO_WORD % "10-15 KNOTS"])
+    assert heights(text) == ((8, 10, None), [])
+    # a single letter before the speed is not taken for a direction
+    assert wind("MAIN CHANNEL 4 TO 6 FEET W/ BREAKS, 10 KNOTS. VISIBILITY 5 NAUTICAL MILES")[0] == (10, 10, None, None)
+
+
+def test_a_speed_in_knots_ends_the_heights_of_a_location():
+    # with a space after the full stop, "5 TO 10" used to be taken for a second, larger height
+    text = ("IN THE MOUTH 2 TO 4 FEET. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET, 8 TO 10 FEET ON THE SERIES. 15 TO 20 "
+            "KNOTS EAST. VISIBILITY 6 NAUTICAL MILES.")
+    assert heights(text) == ((6, 10, None), [])
+    assert wind(text)[0] == (15, 20, "E", None)
+
+
+def test_what_is_not_taken_for_the_wind_without_the_word():
+    # a gust alone, a range without knots, and a report with no speed at all stay unread
+    for text in ("MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. GUSTS TO 25 KNOTS. VISIBILITY 6 NAUTICAL MILES.",
+                 "IN THE MOUTH 6-8 WITH BREAKS, MAIN CHANNEL AND BUOY LINE 12-14, 30-35 OUT THE SOUTH, VISIBILITY IS 1 NAUTICAL MILE.",
+                 "IN THE MOUTH 2 TO 4 FEET. MAIN CHANNEL AND BUOY LINE 4 TO 6 FEET. VISIBILITY 6 NAUTICAL MILES."):
+        assert wind(text) == ((None, None, None, None), []), text
+    # where the report says WIND, that sentence is read as before and nothing is noted
+    assert wind("MAIN CHANNEL 4 TO 6 FEET. WINDS ARE 10 TO 15 KNOTS OUT OF THE SOUTHEAST. VISIBILITY 5 NAUTICAL MILES") == \
+        ((10, 15, "SE", None), [])
+
+
+def test_bar_report_page_of_4_dec_2026():
+    p = parse("2026-12-04_090032_Quillayute_River_Bar_Report.pdf", "bar")
+    assert p["status"] == "Restricted"
+    assert p["restrictions"] == "Recreational:26 / Uninspected Passenger Vessels:26"
+    assert p["obs_datetime"] == "2026-12-04T07:40:18"
+    assert p["conditions"] == NINE_AM_4_DEC_2026
+    assert (p["wind"]["lo_kt"], p["wind"]["hi_kt"], p["wind"]["dir"]) == (5, 10, "E")
+    assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (6, 10, None)
+    assert p["mouth_hi_ft"] == 4
+    assert p["problems"] == [NO_WORD % "5 TO 10 KNOTS EAST"]

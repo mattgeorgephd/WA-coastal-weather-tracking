@@ -82,6 +82,15 @@ def test_wind_chop_in_the_mouth_does_not_hide_the_wind():
     assert not [f for f in row["flags"] if f.startswith("parse problem")]
 
 
+def test_a_wind_written_without_the_word_fills_the_row_and_is_flagged():
+    # 4 Dec 2026: "... 8 TO 10 FEET ON THE SERIES.5 TO 10 KNOTS EAST. VISIBILITY ..."
+    row = table.build_table([record("2026-12-04_090032_Quillayute_River_Bar_Report.pdf")])[0]
+    assert row["date"] == "2026-12-04"
+    assert (row["values"]["I"], row["values"]["J"], row["values"]["K"]) == (10, "E", 10)
+    assert ("parse problem: bar report 09:00: wind read from a speed in knots without the word WIND, "
+            "check it: '5 TO 10 KNOTS EAST'") in row["flags"]
+
+
 def test_capture_at_an_unexpected_hour_is_used_and_flagged():
     row = table.build_table(records(EVENING_FILES))[0]
     assert row["date"] == "2026-11-30"

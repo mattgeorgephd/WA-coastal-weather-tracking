@@ -453,7 +453,8 @@ def _parse_bar_wind(cond, problems):
     When that is not the first WIND of the report, ``problems`` says so, for a person to check.
     If none gives a speed, the first one is kept as it is, and the caller reports that the wind
     was not read. A WIND that ``_WIND_START`` knows as a word about the sea ("WIND CHOP") is not
-    looked at here at all.
+    looked at here at all. A report that gives a speed in knots without the word WIND is read by
+    ``_wind_without_the_word``.
     """
     first = None
     for m in _WIND_START.finditer(cond):
@@ -466,10 +467,52 @@ def _parse_bar_wind(cond, problems):
             return w
         if first is None:
             first = (w, notes)
+    unnamed = _wind_without_the_word(cond, problems)
+    if unnamed is not None:
+        return unnamed
     if first is None:
         return _no_wind()
     problems.extend(first[1])
     return first[0]
+
+
+def _wind_without_the_word(cond, problems):
+    """The wind of a report that gives a speed in knots without saying WIND.
+
+    "... 8 TO 10 FEET ON THE SERIES.5 TO 10 KNOTS EAST. VISIBILITY ..." (4 Dec 2026). In these
+    reports knots are used for the wind and for nothing else. The direction is the one named
+    after the speed, or else the one named just before it in the same sentence. ``problems``
+    asks a person to check the reading. None when the report holds no such speed.
+    """
+    gusts = [g.span() for g in _WIND_GUST.finditer(cond)]
+    speed = None
+    for pattern in (_WIND_RANGE, _WIND_SINGLE):
+        speed = next((r for r in pattern.finditer(cond)
+                      if not any(a < r.end() and r.start() < b for a, b in gusts)), None)
+        if speed is not None:
+            break
+    if speed is None:
+        return None
+    stop = _WIND_STOP.search(cond, speed.end())
+    notes = []
+    w = _read_wind_words(cond[speed.start():stop.start() if stop else len(cond)], 0, notes)
+    if w["hi_kt"] is None:
+        return None
+    if w["dir"] is None:
+        # "... 8-10 FEET ON THE SERIES, OUT OF THE SOUTH AT 10-15 KNOTS": the words between the
+        # last height or place named and the speed. A single letter is not taken for a direction here.
+        before = cond[:speed.start()]
+        cut = max([before.rfind(".") + 1] + [m.end() for m in re.finditer(_FT, before)] + [m.end() for m in _LOC.finditer(before)])
+        named = [d for d in _WIND_DIR.findall(before[cut:]) if len(d) > 1]
+        typo = re.findall(r"\b(SOUT|NORT|EAS|WES)\b", before[cut:])
+        if named:
+            w["dir_raw"], w["dir"] = named[-1], compass_abbrev(named[-1])
+        elif typo:
+            w["dir_raw"], w["dir"] = typo[-1], typo[-1][0]
+            notes.append("wind direction read from a misspelling: '%s'" % typo[-1])
+    problems.extend(notes)
+    problems.append("wind read from a speed in knots without the word WIND, check it: '%s'" % w["text"])
+    return w
 
 
 def _no_wind():
@@ -479,10 +522,14 @@ def _no_wind():
 
 def _read_wind_clause(cond, m, problems):
     """Read the words from the WIND at match ``m`` up to the next subject of the report."""
-    w = _no_wind()
     rest = cond[m.start():]
     stop = _WIND_STOP.search(rest, len(m.group(0)))
-    clause = rest[:stop.start()] if stop else rest
+    return _read_wind_words(rest[:stop.start()] if stop else rest, len(m.group(0)), problems)
+
+
+def _read_wind_words(clause, lead, problems):
+    """Speed, gusts and direction from ``clause``. The direction is looked for after its first ``lead`` characters."""
+    w = _no_wind()
     w["text"] = clause.strip(" ,.")
     gusts = [_n(a or b) for a, b in _WIND_GUST.findall(clause)]
     gusts = [g for g in gusts if g is not None]
@@ -512,7 +559,7 @@ def _read_wind_clause(cond, m, problems):
         c = _CALM.search(body)
         if c:
             w["category"] = "CALM" if "CALM" in c.group(0) else "LIGHT/VARIABLE"
-    after = body[len(m.group(0)):]
+    after = body[lead:]
     d = _WIND_DIR.search(after)
     if d:
         w["dir_raw"] = d.group(1)
@@ -552,6 +599,10 @@ def _parse_bar_heights(cond, notes=None):
         stop = _SEAS_STOP.search(cond, mk.end(), seg_end)
         if stop:
             seg_end = stop.start()
+        # a speed in knots is the wind, also where the report does not say WIND
+        knots = _WIND_RANGE.search(cond, mk.end(), seg_end) or _WIND_SINGLE.search(cond, mk.end(), seg_end)
+        if knots:
+            seg_end = knots.start()
         seg = cond[mk.end():seg_end]
         entry = {"where": _where(mk.group(1)), "lo_ft": None, "hi_ft": None, "less_than": False,
                  "series_hi_ft": None, "occasional_hi_ft": None, "units_missing": False,

@@ -102,8 +102,11 @@ block of the bar report page was empty when it was captured.
 and the first one gave no speed, so columns I and J come from the second.
 Words for a sea raised by the wind ("WIND CHOP", "WIND WAVES", "WIND SWELL")
 are known and raise no flag. Any other wording does: check I and J against
-the PDF. "Wind not parsed" means no wind speed could be read anywhere in the
-report: I and J are empty, fill them from the PDF.
+the PDF. "Wind read from a speed in knots without the word WIND" means the
+report gave the wind without naming it ("... ON THE SERIES.5 TO 10 KNOTS
+EAST"), so I and J come from the speed in knots and the direction next to
+it: check them against the PDF. "Wind not parsed" means no wind speed could
+be read anywhere in the report: I and J are empty, fill them from the PDF.
 
 **page still loading**
 The river page was captured before its numbers appeared. Column T is left
