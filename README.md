@@ -335,13 +335,17 @@ so the list of Python versions can change without touching the setting. If
 GitHub cannot run the tests and a fix cannot wait, the owner can switch the
 rule off, and should switch it on again afterwards.
 
-To see the rule at work without a broken commit, start the Tests workflow by
-hand on a branch with "Fail on purpose" ticked. That run fails, and a
-protected `main` refuses the commit it ran on until a later run for the same
-commit passes:
-"required status checks only evaluate the latest check suite for each
-workflow"
-([GitHub Docs, troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
+What the rule did in trials on 3 December 2026, the day it was switched on:
+
+* A commit whose tests had not run was refused, with the answer above.
+* A commit whose tests were still running was refused with the same answer.
+* A commit whose tests had passed was accepted, although a second run of the
+  same commit, made to fail on purpose, had ended 15 seconds earlier. So a
+  pass is not taken back by a later failed run of the same commit. An
+  earlier version of this page said the opposite.
+
+For these trials a run of the Tests workflow started by hand can be told to
+fail ("Fail on purpose").
 
 ## Checking that a day went through
 
