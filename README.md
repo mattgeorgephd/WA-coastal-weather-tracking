@@ -291,7 +291,8 @@ goes to `main` only after `All tests` has passed for that same commit:
 
 1. Commit on a working branch and push it. The tests start by themselves.
 2. When `All tests` is green, push the same commit to `main`, for example
-   with `git push origin HEAD:main`, or merge the pull request.
+   with `git push origin HEAD:main`, or merge the pull request (both of its
+   runs have to be green, see below).
 
 GitHub enforces this when `main` is a protected branch that requires the
 check `All tests`
@@ -359,6 +360,28 @@ commit whose own run had been cancelled. So:
 * GitHub does not always start the run at once. In one trial it started 2
   minutes 42 seconds after the push. Until the run has finished, `main`
   answers "is expected".
+
+A pull request was tried the same evening
+([pull request 1](https://github.com/mattgeorgephd/WA-coastal-weather-tracking/pull/1)).
+A pull request from a branch of this repository starts two runs for its
+newest commit, one for the push and one for the pull request, and `main`
+wanted both of them:
+
+| The two runs of the newest commit | Answer to "merge" |
+|---|---|
+| both still going | refused, "is expected" |
+| the push's run passed, the pull request's run had been cancelled | refused, "is failing" |
+| the pull request's run passed, the push's run had been cancelled | refused, "is failing" |
+| both passed | merged |
+
+GitHub shows such a pull request as blocked, and its answer to a merge is
+the same sentence as for a push. A cancelled or broken run is started again
+as described above.
+
+That pull request was merged with "Create a merge commit", which puts the
+tested commits on `main` as they are. Afterwards the working branch is moved
+forward to `main` (`git merge --ff-only origin/main`, then a push), so that
+both branches hold the same commits again.
 
 ## Checking that a day went through
 
