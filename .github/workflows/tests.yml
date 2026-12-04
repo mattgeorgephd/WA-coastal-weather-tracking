@@ -2,10 +2,11 @@ name: Tests
 
 # Runs the test suite on every push of code, on pull requests and by hand.
 #
-# "main" is a protected branch: GitHub takes a commit into it only after the
-# job "All tests" at the end of this file has passed for that same commit
-# (README, "Changing the code on main"). That matters because the table
-# workflow (update-table.yml) reads the daily captures with the code on "main".
+# A commit goes to "main" only after the job "All tests" at the end of this
+# file has passed for that same commit, because the table workflow
+# (update-table.yml) reads the daily captures with the code on "main". GitHub
+# enforces this when "main" is a protected branch that requires that check
+# (README, "Changing the code on main").
 #
 # The "captures" branch holds data and no code, and this file is not on it.
 
@@ -38,7 +39,7 @@ jobs:
       matrix:
         # 3.10: the oldest version the README names. 3.12: the version the
         # table workflow uses. 3.13: the version the code is written with.
-        # These may change freely: the rule on "main" asks for "All tests".
+        # These may change freely: the rule for "main" asks for "All tests".
         python: ['3.10', '3.12', '3.13']
     steps:
       - name: Fail on purpose (only in a run started by hand that asks for it)
@@ -85,7 +86,7 @@ jobs:
             exit 1
           fi
 
-  # The one result that the rule on "main" asks for. It runs whatever became
+  # The one result that the rule for "main" asks for. It runs whatever became
   # of the test jobs, and fails unless every one of them passed. "always()" is
   # needed: without it a failed or cancelled test job would leave this job
   # skipped, and GitHub counts a skipped job as passed.
@@ -102,6 +103,6 @@ jobs:
         run: |
           echo "Result of the test jobs: $RESULT"
           if [ "$RESULT" != "success" ]; then
-            echo "::error::Not every test job passed (result: $RESULT). main does not take this commit."
+            echo "::error::Not every test job passed (result: $RESULT). This commit must not go to main."
             exit 1
           fi

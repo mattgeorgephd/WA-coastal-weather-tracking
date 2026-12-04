@@ -1,8 +1,9 @@
 """The GitHub workflow files, checked as text (no YAML library is needed to run the tests).
 
 update-table.yml fills the table and has to be the same file on "main" and on "captures".
-tests.yml runs this test suite on GitHub and is not on "captures". "main" is a protected branch
-that takes a commit only after the job named in REQUIRED_CHECK passed for it.
+tests.yml runs this test suite on GitHub and is not on "captures". A commit goes to "main" only
+after the job named in REQUIRED_CHECK passed for it; GitHub enforces that when "main" is a
+protected branch that requires the check (README, "Changing the code on main").
 """
 
 import os
@@ -21,9 +22,9 @@ TESTS = WORKFLOWS / "tests.yml"
 # each). checkout v4 and setup-python v5 ran on Node 20, which GitHub is retiring.
 ACTIONS = {"actions/checkout": "v7", "actions/setup-python": "v7", "actions/setup-node": "v7"}
 
-# The status check that the rule on "main" asks for (README, "Changing the code on main"). The rule
-# is a setting of the repository on GitHub: a new name here needs the same change there, or "main"
-# takes no commit at all.
+# The status check that the rule for "main" asks for (README, "Changing the code on main"). The
+# rule is a setting of the repository on GitHub: a new name here needs the same change there, or a
+# protected "main" takes no commit at all.
 REQUIRED_CHECK = "All tests"
 
 

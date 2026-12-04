@@ -65,8 +65,8 @@ Everything written by machines (the pointer files, `data/` and `output/`)
 lives on the branch `captures`, so the history of `main` stays readable. The
 file of the Action, `update-table.yml`, is the same on both branches; a push
 to `captures` starts the copy that is on `captures`. The file that runs the
-tests, `tests.yml`, is not on `captures`, which holds no code. `main` is a
-protected branch: see "Changing the code on `main`" below.
+tests, `tests.yml`, is not on `captures`, which holds no code. How a commit
+gets to `main` is described under "Changing the code on `main`" below.
 
 The latest AUTO workbook can be downloaded from
 
@@ -286,30 +286,50 @@ notifications for failed Actions runs turned on.
 
 ### Changing the code on `main`
 
-`main` is a protected branch, because the Action reads the next captures
-with whatever is on it. GitHub takes a commit into `main` only after
-`All tests` has passed for that same commit
-([GitHub Docs, about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)).
-The rule holds for the owner of the repository too: "Do not allow bypassing
-the above settings" is switched on.
+The Action reads the next captures with whatever is on `main`. So a commit
+goes to `main` only after `All tests` has passed for that same commit:
 
 1. Commit on a working branch and push it. The tests start by themselves.
 2. When `All tests` is green, push the same commit to `main`, for example
    with `git push origin HEAD:main`, or merge the pull request.
 
-GitHub refuses a push to `main` of a commit whose tests have not run or have
-failed, and names the check in its answer. Force pushes to `main` and
-deleting it are refused too.
+GitHub enforces this when `main` is a protected branch that requires the
+check `All tests`
+([GitHub Docs, about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)).
+It then refuses a push to `main` of a commit whose tests have not run or
+have failed, and it refuses force pushes to `main` and deleting it. The rule
+is a setting of the repository, not a file in it, so this page cannot show
+whether it is on. The owner of the repository switches it on like this
+([GitHub Docs, managing a branch protection rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/managing-a-branch-protection-rule)):
 
-The rule is a setting of the repository (Settings, Branches), not a file in
-it. It asks for the one check `All tests`, so the list of Python versions
-can change without touching the setting. If GitHub cannot run the tests and
-a fix cannot wait, the owner can switch the rule off there, and should
-switch it on again afterwards.
+1. On the repository's page click "Settings", then "Branches" (in the
+   section "Code, planning, and automation"), then "Add classic branch
+   protection rule".
+2. Under "Branch name pattern" type `main`.
+3. Select "Require status checks to pass before merging" and "Require
+   branches to be up to date before merging". In the search field, find
+   `All tests` and select it.
+4. Select "Do not allow bypassing the above settings". Without it the rule
+   leaves the owner out: "By default, the restrictions of a branch
+   protection rule do not apply to people with admin permissions to the
+   repository" (GitHub Docs, about protected branches).
+5. Click "Create".
+
+To see whether the rule is on, look at Settings, Branches, or run
+
+```
+gh api repos/mattgeorgephd/WA-coastal-weather-tracking/branches/main --jq .protected
+```
+
+which prints `true` when it is. The rule asks for the one check `All tests`,
+so the list of Python versions can change without touching the setting. If
+GitHub cannot run the tests and a fix cannot wait, the owner can switch the
+rule off, and should switch it on again afterwards.
 
 To see the rule at work without a broken commit, start the Tests workflow by
-hand on a branch with "Fail on purpose" ticked. That run fails, and `main`
-refuses the commit it ran on until a later run for the same commit passes:
+hand on a branch with "Fail on purpose" ticked. That run fails, and a
+protected `main` refuses the commit it ran on until a later run for the same
+commit passes:
 "required status checks only evaluate the latest check suite for each
 workflow"
 ([GitHub Docs, troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
@@ -459,7 +479,7 @@ zapier/
 docs/            TECHNICIAN_CHECK.md
 .github/workflows/
   update-table.yml   the Action that fills the table (the same file is on `captures`)
-  tests.yml          runs the tests on GitHub; `main` takes a commit only after they passed
+  tests.yml          runs the tests on GitHub; a commit goes to `main` only after they passed
 ```
 
 On the `captures` branch:
