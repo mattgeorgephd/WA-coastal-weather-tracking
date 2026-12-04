@@ -65,7 +65,8 @@ Everything written by machines (the pointer files, `data/` and `output/`)
 lives on the branch `captures`, so the history of `main` stays readable. The
 file of the Action, `update-table.yml`, is the same on both branches; a push
 to `captures` starts the copy that is on `captures`. The file that runs the
-tests, `tests.yml`, is on `main` only.
+tests, `tests.yml`, is not on `captures`, which holds no code. `main` is a
+protected branch: see "Changing the code on `main`" below.
 
 The latest AUTO workbook can be downloaded from
 
@@ -271,20 +272,47 @@ that, use `ingest --file` with the copy in Dropbox.
 
 ### Tests on GitHub
 
-`.github/workflows/tests.yml` runs the same tests on GitHub when code is
-pushed to `main` or to a working branch (`claude/...`), on pull requests, and
-by hand from the Actions tab. Each run uses three versions of Python: 3.10
-(the oldest named above), 3.12 (the one the Action uses) and 3.13. A run
-fails when a test fails, and also when a test is skipped, because everything
-the tests need is installed there.
+`.github/workflows/tests.yml` runs the same tests on GitHub on every push of
+code (every branch but `captures`), on pull requests, and by hand from the
+Actions tab. Each run uses three versions of Python: 3.10 (the oldest named
+above), 3.12 (the one the Action uses) and 3.13. A run fails when a test
+fails, and also when a test is skipped, because everything the tests need is
+installed there. The last job, `All tests`, sums the run up: it passes only
+when the tests passed on every version.
 
-The run reports and nothing more. The Action reads the next captures with
-whatever is on `main`, whether the tests passed or not, so look at the result
-after a push to `main`. To see the result before `main` changes, push the
-commit to a working branch first and wait for its run. The badge at the top
-of this page shows the latest result on `main`. GitHub emails the account
-that pushed when a run fails, if that account has notifications for failed
-Actions runs turned on.
+The badge at the top of this page shows the latest result on `main`. GitHub
+emails the account that started a run when it fails, if that account has
+notifications for failed Actions runs turned on.
+
+### Changing the code on `main`
+
+`main` is a protected branch, because the Action reads the next captures
+with whatever is on it. GitHub takes a commit into `main` only after
+`All tests` has passed for that same commit
+([GitHub Docs, about protected branches](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches)).
+The rule holds for the owner of the repository too: "Do not allow bypassing
+the above settings" is switched on.
+
+1. Commit on a working branch and push it. The tests start by themselves.
+2. When `All tests` is green, push the same commit to `main`, for example
+   with `git push origin HEAD:main`, or merge the pull request.
+
+GitHub refuses a push to `main` of a commit whose tests have not run or have
+failed, and names the check in its answer. Force pushes to `main` and
+deleting it are refused too.
+
+The rule is a setting of the repository (Settings, Branches), not a file in
+it. It asks for the one check `All tests`, so the list of Python versions
+can change without touching the setting. If GitHub cannot run the tests and
+a fix cannot wait, the owner can switch the rule off there, and should
+switch it on again afterwards.
+
+To see the rule at work without a broken commit, start the Tests workflow by
+hand on a branch with "Fail on purpose" ticked. That run fails, and `main`
+refuses the commit it ran on until a later run for the same commit passes:
+"required status checks only evaluate the latest check suite for each
+workflow"
+([GitHub Docs, troubleshooting required status checks](https://docs.github.com/en/pull-requests/how-tos/merge-and-close-pull-requests/troubleshooting-required-status-checks)).
 
 ## Checking that a day went through
 
@@ -431,7 +459,7 @@ zapier/
 docs/            TECHNICIAN_CHECK.md
 .github/workflows/
   update-table.yml   the Action that fills the table (the same file is on `captures`)
-  tests.yml          runs the tests on GitHub
+  tests.yml          runs the tests on GitHub; `main` takes a commit only after they passed
 ```
 
 On the `captures` branch:

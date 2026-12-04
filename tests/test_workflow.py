@@ -1,11 +1,17 @@
 """The GitHub workflow files, checked as text (no YAML library is needed to run the tests).
 
 update-table.yml fills the table and has to be the same file on "main" and on "captures".
-tests.yml runs this test suite on GitHub and lives on "main" only.
+tests.yml runs this test suite on GitHub and is not on "captures". "main" is a protected branch
+that takes a commit only after the job named in REQUIRED_CHECK passed for it.
 """
 
+import os
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 WORKFLOWS = Path(__file__).resolve().parent.parent / ".github" / "workflows"
 WORKFLOW = WORKFLOWS / "update-table.yml"
@@ -14,6 +20,11 @@ TESTS = WORKFLOWS / "tests.yml"
 # The version of each action in use. These run on Node 24 ("using: node24" in the action.yml of
 # each). checkout v4 and setup-python v5 ran on Node 20, which GitHub is retiring.
 ACTIONS = {"actions/checkout": "v7", "actions/setup-python": "v7", "actions/setup-node": "v7"}
+
+# The status check that the rule on "main" asks for (README, "Changing the code on main"). The rule
+# is a setting of the repository on GitHub: a new name here needs the same change there, or "main"
+# takes no commit at all.
+REQUIRED_CHECK = "All tests"
 
 
 def text():
@@ -103,11 +114,13 @@ def test_actions_and_their_versions():
             assert ACTIONS[name] == version
 
 
-def test_the_tests_workflow_is_started_by_code_and_not_by_captures():
+def test_the_tests_workflow_is_started_by_every_push_of_code():
     t = suite_text()
-    assert re.search(r"^on:\s*\n\s+push:\s*\n\s+branches: \[main, 'claude/\*\*'\]\s*\n\s+pull_request:\s*\n\s+workflow_dispatch:\s*$", t, re.M)
-    assert "captures" not in re.sub(r"^\s*#.*$", "", t, flags=re.M)  # only the comment at the top names that branch
+    assert re.search(r"^on:\s*\n\s+push:\s*\n\s+branches-ignore: \[captures\]\s*\n\s+pull_request:\s*\n\s+workflow_dispatch:\s*\n\s+inputs:\s*$", t, re.M)
     assert "pull_request_target" not in t and "workflow_run" not in t and "schedule:" not in t
+    # A commit that a filter keeps the workflow from running on never gets its check, and "main"
+    # would refuse it for good. So: every branch that holds code, and no filter by path.
+    assert "branches:" not in t and "paths:" not in t and "paths-ignore:" not in t and "tags" not in t
 
 
 def test_the_tests_workflow_can_change_nothing():
@@ -117,7 +130,7 @@ def test_the_tests_workflow_can_change_nothing():
     assert "persist-credentials: false" in t
     assert "secrets." not in t and "git push" not in t and "git commit" not in t
     blocks = run_blocks(t)
-    assert len(blocks) == 2
+    assert len(blocks) == 4
     for block in blocks:
         assert "${{" not in block, "values reach the scripts through env, never by text substitution"
 
@@ -142,3 +155,38 @@ def test_a_skipped_test_fails_the_run_on_github():
     assert re.search(r"\n\s+set -o pipefail\s*\n\s+python -m pytest -q -p no:cacheprovider -rs \| tee \"\$RUNNER_TEMP/pytest\.txt\"\s*\n", step)
     assert re.search(r"if grep -Eq '\[0-9\]\+ skipped' \"\$RUNNER_TEMP/pytest\.txt\"; then\s*\n\s*echo \"::error::[^\n]*\"\s*\n\s*exit 1\s*\n\s*fi", step)
     assert "node-version: '24'" in t  # tests/test_zapier_sources.py skips the alert test below Node 22.18
+
+
+# ------------------------------------------- tests.yml and the rule on "main"
+
+def test_one_job_sums_up_the_run_for_the_rule_on_main():
+    t = suite_text()
+    assert "\n  tests:\n" in t
+    job = t[t.index("\n  all:\n"):]
+    # always(): GitHub counts a skipped job as passed. Without it this job would be skipped, and so
+    # pass, exactly when a test job failed or was cancelled.
+    assert re.search(r"^\s+name: %s\s*\n\s+needs: tests\s*\n\s+if: \$\{\{ always\(\) \}\}\s*$" % REQUIRED_CHECK, job, re.M)
+    assert "RESULT: ${{ needs.tests.result }}" in job
+    assert t.count("name: %s\n" % REQUIRED_CHECK) == 1 and t.count("always()") == 2  # the job, and the comment on it
+    assert "continue-on-error" not in t and "fail-fast: false" in t
+
+
+def test_the_summing_up_job_passes_only_when_every_test_job_passed():
+    bash = shutil.which("bash")
+    if bash is None:
+        pytest.skip("bash is not installed")
+    script = run_blocks(suite_text())[-1]
+    assert "$RESULT" in script
+    for result, status in (("success", 0), ("failure", 1), ("cancelled", 1), ("skipped", 1), ("", 1)):
+        env = {"RESULT": result, "PATH": os.environ.get("PATH", "")}
+        done = subprocess.run([bash, "-e", "-c", script], env=env, capture_output=True, text=True, timeout=30)
+        assert done.returncode == status, (result, done.stdout, done.stderr)
+        assert ("::error::" in done.stdout) == (status == 1)
+
+
+def test_failing_on_purpose_needs_a_run_started_by_hand():
+    t = suite_text()
+    assert re.search(r"^\s+fail_on_purpose:\s*\n\s+description: \"[^\"\n]+\"\s*\n\s+type: boolean\s*\n\s+default: false\s*$", t, re.M)
+    assert re.search(r"- name: Fail on purpose[^\n]*\n\s+if: \$\{\{ github\.event_name == 'workflow_dispatch' && inputs\.fail_on_purpose \}\}\s*\n"
+                     r"\s+run: \|\s*\n\s+echo \"::error::[^\n]*\"\s*\n\s+exit 1\s*$", t, re.M)
+    assert t.count("fail_on_purpose") == 2  # the input, and the one step that reads it

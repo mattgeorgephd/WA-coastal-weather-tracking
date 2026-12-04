@@ -1,18 +1,24 @@
 name: Tests
 
-# Runs the test suite when code is pushed to "main" or to a working branch,
-# and on pull requests. The table workflow (update-table.yml) reads the daily
-# captures with the code on "main", so a failed run here means that code does
-# not pass its own tests.
+# Runs the test suite on every push of code, on pull requests and by hand.
 #
-# This workflow reports only. It does not stop the table workflow. It is not
-# needed on the "captures" branch, which holds data and no code.
+# "main" is a protected branch: GitHub takes a commit into it only after the
+# job "All tests" at the end of this file has passed for that same commit
+# (README, "Changing the code on main"). That matters because the table
+# workflow (update-table.yml) reads the daily captures with the code on "main".
+#
+# The "captures" branch holds data and no code, and this file is not on it.
 
 on:
   push:
-    branches: [main, 'claude/**']
+    branches-ignore: [captures]
   pull_request:
   workflow_dispatch:
+    inputs:
+      fail_on_purpose:
+        description: "Fail on purpose, to see main refuse a commit whose tests failed"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,8 +38,15 @@ jobs:
       matrix:
         # 3.10: the oldest version the README names. 3.12: the version the
         # table workflow uses. 3.13: the version the code is written with.
+        # These may change freely: the rule on "main" asks for "All tests".
         python: ['3.10', '3.12', '3.13']
     steps:
+      - name: Fail on purpose (only in a run started by hand that asks for it)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.fail_on_purpose }}
+        run: |
+          echo "::error::This run was asked to fail, to try out the rule on main. Nothing is wrong with the code."
+          exit 1
+
       - name: Check out the code
         uses: actions/checkout@v7
         with:
@@ -69,5 +82,26 @@ jobs:
           # would mean that part of the suite did not run.
           if grep -Eq '[0-9]+ skipped' "$RUNNER_TEMP/pytest.txt"; then
             echo "::error::Some tests were skipped. On GitHub every test has to run."
+            exit 1
+          fi
+
+  # The one result that the rule on "main" asks for. It runs whatever became
+  # of the test jobs, and fails unless every one of them passed. "always()" is
+  # needed: without it a failed or cancelled test job would leave this job
+  # skipped, and GitHub counts a skipped job as passed.
+  all:
+    name: All tests
+    needs: tests
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every test job passed
+        env:
+          RESULT: ${{ needs.tests.result }}
+        run: |
+          echo "Result of the test jobs: $RESULT"
+          if [ "$RESULT" != "success" ]; then
+            echo "::error::Not every test job passed (result: $RESULT). main does not take this commit."
             exit 1
           fi
