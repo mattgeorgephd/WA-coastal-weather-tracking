@@ -556,7 +556,9 @@ where they came from, nothing a person entered.
   The day is then flagged, and the parser has to be taught the new wording.
   That happened on 3 Dec 2026, when "WIND CHOP" stood ahead of the wind
   sentence, and on 4 Dec 2026, when the report gave "5 TO 10 KNOTS EAST"
-  without the word wind.
+  without the word wind. So that such a lesson does not change what is read
+  from older reports, every distinct bar report of 2025-26 is kept in the
+  tests with what the parser read from it (`tests/test_bar_corpus.py`).
 * A page that changes its layout may stop being read. The affected cells then
   stay empty and the day is flagged; nothing is guessed.
 * Column S stays empty because the Destruction Island page shows no wind
