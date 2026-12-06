@@ -53,6 +53,10 @@ Column H stays the table's own formula, F + G.
 
 A season runs from July to June and is written `2026-27`.
 
+Which service runs which part, what each one counts for it (Zapier's tasks,
+GitHub's runs, the daily check) and what happens at the limits is described
+in [docs/HOW_IT_RUNS.md](docs/HOW_IT_RUNS.md).
+
 This repository is public, so the copies in `zapier/workflows/` leave out
 two values that the workflows on Zapier hold: the Dropbox root ID
 (`YOUR_DROPBOX_ROOT_ID`) and the address the alert writes to
@@ -96,6 +100,13 @@ starts a run of its own, and the copies to Dropbox are made by Zapier at 9:30
 and 11:30 am. The scheduled run only matters when a pointer is still waiting
 in `inbox/` after a run that did not finish, and the next capture's run takes
 that pointer in as well.
+
+Because the Action has a schedule, GitHub can switch it off between seasons:
+"In a public repository, scheduled workflows are automatically disabled when
+no repository activity has occurred in 60 days"
+([GitHub Docs, disabling and enabling a workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows)).
+Look before the first capture of a season; how is described in
+[docs/HOW_IT_RUNS.md](docs/HOW_IT_RUNS.md#github-runs).
 
 Only one run works at a time. A run takes in everything that is waiting, so
 nothing is lost when several pointers arrive together. A run is marked as
@@ -478,6 +489,12 @@ The check cannot see the Zapier side or Dropbox. It prints the workbook's
 size and Dropbox content hash, so the copy in Dropbox can be compared with
 the file on GitHub.
 
+In the 2026-27 season a scheduled task of Claude Code runs this check every
+morning at 9:45 am, adds what the script cannot see (the Zapier side and the
+copy in Dropbox), compares the row with the PDFs and reports to the owner.
+What it does and what it counts against is in
+[docs/HOW_IT_RUNS.md](docs/HOW_IT_RUNS.md#the-daily-check).
+
 ## Optional: updating the official workbook in place
 
 The daily flow above never touches the official table. For backfill, or if
@@ -525,7 +542,8 @@ zapier/
   workflows/     sources of the Zapier workflows: the eight captures, the copy to
                  Dropbox, the morning alert
   tests/         test of the morning alert (Node)
-docs/            TECHNICIAN_CHECK.md
+docs/            TECHNICIAN_CHECK.md (checking a day against the screenshots),
+                 HOW_IT_RUNS.md (who runs what, what is counted, the limits)
 .github/workflows/
   update-table.yml   the Action that fills the table (the same file is on `captures`)
   tests.yml          runs the tests on GitHub; a commit goes to `main` only after they passed
@@ -573,6 +591,13 @@ where they came from, nothing a person entered.
   plain arithmetic). Excel and LibreOffice recalculate on opening in any case.
 * The AUTO workbook is rewritten on every run, about eight times a day in
   season, which adds roughly 40 KB to the history of `captures` each time.
+* The captures, the copies and the alert run on one Zapier account and use
+  about 930 tasks in a month of 31 days. If the account's plan holds fewer
+  and its pay-per-task billing is off, all of them stop at the plan's limit,
+  the alert included ([docs/HOW_IT_RUNS.md](docs/HOW_IT_RUNS.md#the-month-and-the-plans-limit)).
+* GitHub switches a scheduled workflow off after 60 days without activity in
+  the repository, so the Action may have to be enabled again before a season
+  starts ([docs/HOW_IT_RUNS.md](docs/HOW_IT_RUNS.md#github-runs)).
 * The copies to Dropbox download the workbook from
   `raw.githubusercontent.com`, which lets a file be reused for five minutes
   (`cache-control: max-age=300`). If the workbook changes in the five minutes
