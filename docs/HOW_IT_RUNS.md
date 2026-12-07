@@ -30,7 +30,7 @@ How a capture becomes a table row is described in the
 | The morning alert | Zapier | 9:15 am | Zapier: 2 tasks on a good morning |
 | Two copies of the AUTO workbook to Dropbox | Zapier | 9:30 and 11:30 am | Zapier: 2 tasks a run |
 | The tests (`tests.yml`) | GitHub Actions | at every push of code | GitHub: free here |
-| The daily check | Claude Code, as a scheduled task | 9:45 am | the owner's Claude plan; Zapier only for the calls made through Zapier |
+| The daily check | Claude Code, as a scheduled task | 9:45 am, and 11:40 am on a day without a 9 am bar report | the owner's Claude plan; Zapier only for the calls made through Zapier |
 
 ## Zapier: tasks
 
@@ -214,6 +214,17 @@ every day, and a workflow that was published again is noticed up to six days
 late. A missing capture, a missing row, a value that does not match its page
 or a copy that does not match is still seen the same morning, and the check
 then makes the calls it needs to find the cause.
+
+**A second look on some days.** When the Coast Guard has not posted the
+day's bar report by 9 am, columns I, J, K and N are still empty at 9:45 and
+wait for the 11 am capture. On such a day the check looks again at 11:40 am,
+after the 11 am capture and the 11:30 copy: whether a report from that day
+was posted, what the four cells hold now, whether they match the 11 am page,
+and whether the copy in Dropbox has them. The owner asked for this on
+7 December 2026, the first day of the 2026-27 season on which the 9 am page
+still showed the report of the day before. On other days there is one check.
+The second look makes two tool calls (the run of the 11:30 copy and the file
+in Dropbox), and one from 5 January 2027 (the file in Dropbox).
 
 The check observes. It starts no workflow and changes nothing on Zapier or
 in Dropbox, and it cannot change the repository's settings, such as the rule

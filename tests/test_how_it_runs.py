@@ -107,6 +107,9 @@ def test_the_daily_check_makes_five_calls():
     assert "four read-only calls through Zapier's connector" in doc
     assert "one read-only call through Zapier's connector" in doc
     assert "makes five tool calls a day" in doc
+    # the look at 11:40 am on a day without a 9 am bar report: the 11:30 copy's run and the file in Dropbox
+    assert "9:45 am, and 11:40 am on a day without a 9 am bar report" in doc
+    assert "The second look makes two tool calls" in doc
 
 
 def test_what_the_document_says_about_the_github_workflows():
