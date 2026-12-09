@@ -11,7 +11,7 @@
  "observed_at": "2026-12-09T07:39:59-08:00",
  "sha256": "d2f38568db7b5ea9300b395343f04bd7da1a0337c7e54ab60c8636e86ace2d3b",
  "size": 347784,
- "problems": ["wind not parsed","height read from a number written without units"],
+ "problems": ["height read from a number written without units"],
  "parsed": {
   "bar": "Bar Camera Images Weather Forecast Office Quillayute Grays Harbor Columbia Tillamook Depoe Bay Yaquina Siuslaw Umpqua Coos Bay Chetco Quillayute River Bar",
   "channel_buoy_hi_ft": 10,
@@ -24,12 +24,12 @@
   "obs_datetime": "2026-12-09T07:39:59",
   "obs_time": "07:39:59",
   "page": "barcams",
-  "problems": ["wind not parsed","height read from a number written without units"],
+  "problems": ["height read from a number written without units"],
   "restriction_recreational": "ALL",
   "restriction_upv": "ALL",
   "restrictions": "Recreational:ALL / Uninspected Passenger Vessels:ALL",
   "source": "bar_report",
   "status": "Restricted",
-  "wind": {"category":null,"dir":"S","dir_raw":"SOUTH","gust_kt":20,"hi_kt":null,"lo_kt":null,"reconstructed":false,"text":"WINDS ARE 20 KNOTS GUSTING TO 30 FROM THE SOUTH"}
+  "wind": {"category":null,"dir":"S","dir_raw":"SOUTH","gust_kt":30,"hi_kt":20,"lo_kt":20,"reconstructed":false,"text":"WINDS ARE 20 KNOTS GUSTING TO 30 FROM THE SOUTH"}
  }
 }
