@@ -394,8 +394,12 @@ _WIND_RANGE = re.compile(r"(?P<a>" + _N + r")\s*-?\s*(?:TO|-|–)\s*-?\s*(?P<b>"
 _WIND_SINGLE = re.compile(r"(?P<a>" + _N + r")\s*-?\s*" + _KT)
 # a range without units, "WINDS 10-15 FROM THE SOUTH". A range in feet is a height, not a wind.
 _WIND_BARE_RANGE = re.compile(r"(?P<a>\d+)\s*(?:TO|-|–)\s*(?P<b>\d+)(?!\d)(?!\s*-?\s*" + _FT + r")")
+# "GUSTING TO 30", "GUSTS UP TO 35 KNOTS", and the speed named first: "30 KNOT GUSTS", "35 KNOTS OF GUSTS".
+# In "20 KNOTS GUSTING TO 30" the 20 is the wind and the 30 the gust (9 Dec 2026), so a speed is not
+# taken with the GUST that follows it when that GUST goes on to name a speed of its own.
 _WIND_GUST = re.compile(r"GUST(?:S|ING)?(?: UP)?(?: TO| OF| AT)?\s*(" + _N + r")\s*(?:" + _KT + r")?"
-                        r"|(" + _N + r")\s*-?\s*" + _KT + r"\s*(?:OF\s+)?GUSTS?")
+                        r"|(" + _N + r")\s*-?\s*" + _KT + r"\s*(?:OF\s+)?GUSTS?"
+                        r"(?!(?:ING)?(?: UP)?(?: TO| OF| AT)?\s*\d)")
 _WIND_DIR = re.compile(r"(?<![A-Z'])(" + _DIR_WORD + r")(?![A-Z'])")
 _CALM = re.compile(r"LIGHT (?:AND|&|/) ?VARIABLE|LIGHT/VARIABLE|VARIABLE AND LIGHT|\bCALM\b|LIGHT AIRS?|\bLIGHT\b|\bVARIABLE\b")
 _OBS_DATE = re.compile(r"(?<![\d/])(\d{1,2})/(\d{1,2})/(\d{4})(?!\d)")

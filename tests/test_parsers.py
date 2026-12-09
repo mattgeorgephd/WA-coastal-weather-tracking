@@ -326,3 +326,35 @@ def test_bar_report_page_of_4_dec_2026():
     assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (6, 10, None)
     assert p["mouth_hi_ft"] == 4
     assert p["problems"] == [NO_WORD % "5 TO 10 KNOTS EAST"]
+
+
+# 9 Dec 2026: the wind with its gust after it. The 20 was taken for the gust and no wind was left.
+NINE_AM_9_DEC_2026 = ("IN THE MOUTH 4 TO 6 FEET. MAIN CHANNEL AND BUOY LINE 8 TO 10 ON THE LULL, 12 TO 14 ON THE SERIES. "
+                      "WINDS ARE 20 KNOTS GUSTING TO 30 FROM THE SOUTH. VISIBILITY IS 1 NAUTICAL MILE. RESTRICTIONS ALL "
+                      "RECREATIONAL / ALL UNINSPECTED PASSENGER VESSELS.")
+
+
+def test_a_wind_with_its_gust_after_it():
+    assert wind(NINE_AM_9_DEC_2026) == ((20, 20, "S", None), [])
+    p = []
+    assert parsers._parse_bar_wind(NINE_AM_9_DEC_2026, p)["gust_kt"] == 30
+    for text, want, gust in (("WINDS ARE 20 KNOTS GUSTING TO 30 KNOTS FROM THE SOUTH.", (20, 20, "S", None), 30),
+                             ("WINDS 15 TO 20 KTS GUSTING 30 OUT OF THE SW.", (15, 20, "SW", None), 30),
+                             ("WINDS ARE 20 KNOTS WITH GUSTS UP TO 30 FROM THE SOUTH.", (20, 20, "S", None), 30),
+                             # the speed named first still counts as the gust where no other follows
+                             ("WINDS OUT OF THE SOUTH AT 20 KNOTS WITH 30 KNOTS OF GUSTS.", (20, 20, "S", None), 30),
+                             ("WINDS OUT OF THE SOUTH AT 5 TO 10 KNOTS WITH 20 KNOT GUSTS.", (5, 10, "S", None), 20)):
+        assert wind(text) == (want, []), text
+        assert parsers._parse_bar_wind(text, [])["gust_kt"] == gust, text
+
+
+def test_bar_report_page_of_9_dec_2026():
+    p = parse("2026-12-09_090005_Quillayute_River_Bar_Report.pdf", "bar")
+    assert p["status"] == "Restricted"
+    assert p["restrictions"] == "Recreational:ALL / Uninspected Passenger Vessels:ALL"
+    assert p["obs_datetime"] == "2026-12-09T07:39:59"
+    assert p["conditions"] == NINE_AM_9_DEC_2026
+    assert (p["wind"]["lo_kt"], p["wind"]["hi_kt"], p["wind"]["dir"], p["wind"]["gust_kt"]) == (20, 20, "S", 30)
+    assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (10, 14, None)
+    assert p["mouth_hi_ft"] == 6
+    assert p["problems"] == ["height read from a number written without units"]
