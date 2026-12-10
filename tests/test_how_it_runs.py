@@ -119,8 +119,8 @@ def test_what_the_document_says_about_the_github_workflows():
     # GitHub's free use in a public repository is for standard runners
     for name, text in files.items():
         runners = re.findall(r"^\s*runs-on:\s*(\S+)\s*$", text, re.M)
-        assert runners and set(runners) == {"ubuntu-latest"}, name
-    assert "Both workflow files ask for `ubuntu-latest`" in doc
+        assert runners and set(runners) == {"ubuntu-24.04"}, name
+    assert "Both workflow files ask for `ubuntu-24.04`" in doc
     # only a workflow with a schedule is switched off after 60 quiet days
     assert re.search(r"^  schedule:\s*$", files["update-table.yml"], re.M)
     assert not re.search(r"^\s*schedule:", files["tests.yml"], re.M)

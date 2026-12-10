@@ -149,10 +149,16 @@ GitHub does not charge for the runs: "GitHub Actions usage is free for
 standard GitHub-hosted runners in public repositories, and for self-hosted
 runners"
 ([GitHub Docs, Billing and usage](https://docs.github.com/en/actions/concepts/billing-and-usage)).
-Both workflow files ask for `ubuntu-latest`, a standard runner, and this
+Both workflow files ask for `ubuntu-24.04`, a standard runner, and this
 repository is public. If it were made private, the other rule of that page
 would apply: "For private repositories, each GitHub account receives storage
 and a monthly included compute usage, depending on the account's plan."
+
+The image is named by its version on purpose. On 10 December 2026 a run on
+`ubuntu-latest` got a newer image on which `poppler-utils` could not be
+installed, and failed. With a fixed version, a new image arrives only when
+someone changes the name and the tests have passed on it. GitHub retires old
+images in time, so the name has to be moved on then.
 
 Two things GitHub does on its own:
 

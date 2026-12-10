@@ -31,7 +31,8 @@ concurrency:
 jobs:
   tests:
     name: Python ${{ matrix.python }}
-    runs-on: ubuntu-latest
+    # A fixed image, not ubuntu-latest: see docs/HOW_IT_RUNS.md, "GitHub: runs".
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
@@ -87,7 +88,7 @@ jobs:
     name: All tests
     needs: tests
     if: ${{ always() }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Every test job passed

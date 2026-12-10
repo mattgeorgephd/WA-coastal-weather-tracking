@@ -145,7 +145,7 @@ def test_the_tests_run_with_what_the_table_workflow_uses():
     pin = re.search(r'pip install ("openpyxl[^"]*")', table).group(1)
     assert pin == '"openpyxl>=3.1,<3.2"' and ("python -m pip install %s " % pin) in t
     assert "sudo apt-get install -y poppler-utils" in t
-    assert "runs-on: ubuntu-latest" in t and "runs-on: ubuntu-latest" in table
+    assert "runs-on: ubuntu-24.04" in t and "runs-on: ubuntu-24.04" in table
 
 
 def test_a_skipped_test_fails_the_run_on_github():

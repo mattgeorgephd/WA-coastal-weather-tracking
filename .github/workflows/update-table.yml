@@ -31,7 +31,8 @@ concurrency:
 
 jobs:
   ingest:
-    runs-on: ubuntu-latest
+    # A fixed image, not ubuntu-latest: see docs/HOW_IT_RUNS.md, "GitHub: runs".
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - name: Check out the code (main)
