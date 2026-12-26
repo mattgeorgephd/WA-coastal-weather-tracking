@@ -1,0 +1,16 @@
+{
+ "format": 1,
+ "name": "2026-12-26_090052_NOAA_coastal_waters_forecast.pdf",
+ "stem": "NOAA_coastal_waters_forecast",
+ "source": "cwf",
+ "date": "2026-12-26",
+ "time": "09:00:52",
+ "captured_at": "2026-12-26T09:00:52-08:00",
+ "pdf_created": "2026-12-26T09:01:23-08:00",
+ "observed": null,
+ "observed_at": null,
+ "sha256": "56b9be8cf9162cd7ca950d048377b86a849849eb0aaf346e987c5ec7674d7743",
+ "size": 659608,
+ "problems": [],
+ "parsed": null
+}
