@@ -358,3 +358,18 @@ def test_bar_report_page_of_9_dec_2026():
     assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (10, 14, None)
     assert p["mouth_hi_ft"] == 6
     assert p["problems"] == ["height read from a number written without units"]
+
+
+def test_bar_report_page_of_27_dec_2026_written_in_mixed_case():
+    # the whole report, the restrictions cell included, was typed in mixed case that day
+    p = parse("2026-12-27_090026_Quillayute_River_Bar_Report.pdf", "bar")
+    assert p["status"] == "Restricted"
+    assert (p["restriction_recreational"], p["restriction_upv"]) == ("All", "All")
+    assert p["restrictions"] == "Recreational:All / Uninspected Passenger Vessels:All"
+    assert p["obs_datetime"] == "2026-12-27T08:32:58"
+    assert p["conditions"].startswith("In the mouth 2-4 feet. Main channel and buoy line 10-12 feet")
+    assert "Vessels:" not in p["conditions"]
+    assert (p["wind"]["lo_kt"], p["wind"]["hi_kt"], p["wind"]["dir"]) == (20, 25, "SE")
+    assert (p["channel_buoy_hi_ft"], p["channel_buoy_series_hi_ft"], p["channel_buoy_occasional_hi_ft"]) == (12, 16, None)
+    assert p["mouth_hi_ft"] == 4
+    assert p["problems"] == ["series height read from unusual wording, check it: '14-16 FOOT BREAKS ON THE SERIES'"]

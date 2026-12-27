@@ -699,7 +699,8 @@ def _read_bar_block(blk, out):
         out["status"] = st[0].group(0)
         cut.extend(s.span() for s in st)
     rec = re.search(r"Recreational:\s*([^/]*?)\s*/", blk)
-    upv = re.search(r"Passenger\s+Vessels:\s*((?:ALL|\d+)(?:\s*(?:FEET|FOOT|FT)\b)?)", blk)
+    # the Coast Guard writes the cell as "ALL" on most days and as "All" on some (27 Dec 2026)
+    upv = re.search(r"Passenger\s+Vessels:\s*((?:(?i:ALL)|\d+)(?:\s*(?:FEET|FOOT|FT)\b)?)", blk)
     if rec:
         out["restriction_recreational"] = rec.group(1).strip() or None
         cut.append(rec.span())
