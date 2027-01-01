@@ -1,0 +1,16 @@
+{
+ "format": 1,
+ "name": "2027-01-01_090019_NOAA_coastal_waters_forecast.pdf",
+ "stem": "NOAA_coastal_waters_forecast",
+ "source": "cwf",
+ "date": "2027-01-01",
+ "time": "09:00:19",
+ "captured_at": "2027-01-01T09:00:19-08:00",
+ "pdf_created": "2027-01-01T09:00:44-08:00",
+ "observed": null,
+ "observed_at": null,
+ "sha256": "800e7f27530e4eb7624f160a8844c8c2f69f7e696abd0eed7d04ba3ea0b6f728",
+ "size": 616614,
+ "problems": [],
+ "parsed": null
+}
